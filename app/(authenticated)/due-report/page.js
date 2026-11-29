@@ -332,7 +332,6 @@ const DueReportPage = () => {
                   variant="outlined"
                   type="date"
                   InputLabelProps={{ shrink: true }}
-                  inputProps={{ max: todaysDate }}
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
                   sx={{ mr: 1 }}
@@ -346,7 +345,6 @@ const DueReportPage = () => {
                   onChange={(e) => setEndDate(e.target.value)}
                   sx={{ mr: 1 }}
                   InputLabelProps={{ shrink: true }}
-                  inputProps={{ max: todaysDate }}
                 />
                 <FormControl size="small" sx={{ minWidth: 150 }}>
                   <InputLabel id="due-report-type-label">Type</InputLabel>

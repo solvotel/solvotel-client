@@ -237,7 +237,6 @@ const BookingListPage = () => {
                 variant="outlined"
                 type="date"
                 InputLabelProps={{ shrink: true }} // 👈 fixes label overlap
-                inputProps={{ max: todaysDate }} // 👈 move `max` inside inputProps
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 sx={{ mr: 1 }}
@@ -251,7 +250,6 @@ const BookingListPage = () => {
                 onChange={(e) => setEndDate(e.target.value)}
                 sx={{ mr: 1 }}
                 InputLabelProps={{ shrink: true }} // 👈 fixes label overlap
-                inputProps={{ max: todaysDate }} // 👈 move `max` inside inputProps
               />
               <TextField
                 size="small"
