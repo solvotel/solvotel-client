@@ -49,8 +49,23 @@ const DueReportPrint = React.forwardRef((props, ref) => {
     0,
   );
 
-  const totalDue = filteredData?.reduce((sum, i) => sum + (i.due || 0), 0);
+  const totalDue = filteredData?.reduce(
+    (sum, i) => sum + (Number(i.due) || 0),
+    0,
+  );
   const totalPaid = filteredData?.reduce((sum, i) => sum + i.payed, 0);
+  const roomInvoices = filteredData?.filter((invoice) => invoice.type === 'Room');
+  const restaurantInvoices = filteredData?.filter(
+    (invoice) => invoice.type === 'Restaurant',
+  );
+  const roomDue = roomInvoices?.reduce(
+    (sum, invoice) => sum + (Number(invoice.due) || 0),
+    0,
+  );
+  const restaurantDue = restaurantInvoices?.reduce(
+    (sum, invoice) => sum + (Number(invoice.due) || 0),
+    0,
+  );
 
   return (
     <Box
@@ -88,6 +103,28 @@ const DueReportPrint = React.forwardRef((props, ref) => {
             Total Due Amount:{' '}
             <span style={{ fontWeight: 600 }}>
               ₹{totalDue?.toFixed(2) || '0.00'}
+            </span>
+          </Typography>
+          <Typography>
+            Room Due Amount:{' '}
+            <span style={{ fontWeight: 600 }}>
+              ₹{roomDue?.toFixed(2) || '0.00'}
+            </span>
+          </Typography>
+          <Typography>
+            Restaurant Due Amount:{' '}
+            <span style={{ fontWeight: 600 }}>
+              ₹{restaurantDue?.toFixed(2) || '0.00'}
+            </span>
+          </Typography>
+          <Typography>
+            Room Bookings:{' '}
+            <span style={{ fontWeight: 600 }}>{roomInvoices?.length || 0}</span>
+          </Typography>
+          <Typography>
+            Restaurant Invoices:{' '}
+            <span style={{ fontWeight: 600 }}>
+              {restaurantInvoices?.length || 0}
             </span>
           </Typography>
         </Box>

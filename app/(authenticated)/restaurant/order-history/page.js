@@ -31,6 +31,10 @@ import { CheckUserPermission } from '@/utils/UserPermissions';
 import ViewTableOrder from '@/component/tableOrderComp/ViewTableOrder';
 import { Delete, RemoveRedEyeOutlined } from '@mui/icons-material';
 
+const getOrderTotal = (order) =>
+  order.food_items?.reduce((sum, item) => sum + (Number(item.amount) || 0), 0) ||
+  0;
+
 const OrderHistory = () => {
   const { auth } = useAuth();
   const permissions = CheckUserPermission(auth?.user?.permissions);
@@ -93,10 +97,17 @@ const OrderHistory = () => {
     });
   }, [orders, searchTerm, startDate, endDate]);
 
-  const paginatedOrders = filteredOrders?.slice(
-    page * rowsPerPage,
-    page * rowsPerPage + rowsPerPage,
+  const totalSalesAmount = filteredOrders.reduce(
+    (sum, order) => sum + getOrderTotal(order),
+    0,
   );
+  const paginatedOrders =
+    rowsPerPage === -1
+      ? filteredOrders
+      : filteredOrders.slice(
+          page * rowsPerPage,
+          page * rowsPerPage + rowsPerPage,
+        );
 
   const handleConfirmDelete = async () => {
     await DeleteData({
@@ -174,6 +185,14 @@ const OrderHistory = () => {
               Reset
             </Button>
           </Stack>
+          <Box sx={{ textAlign: { xs: 'left', md: 'right' }, minWidth: 'fit-content' }}>
+            <Typography variant="body2" color="text.secondary">
+              Total Sales Amount
+            </Typography>
+            <Typography variant="h6" fontWeight="bold">
+              ₹{totalSalesAmount.toFixed(2)}
+            </Typography>
+          </Box>
         </Box>
         <TableContainer component={Paper} sx={{ borderRadius: 2 }}>
           <Table>
@@ -190,10 +209,7 @@ const OrderHistory = () => {
             </TableHead>
             <TableBody>
               {paginatedOrders.map((order) => {
-                const totalAmount = order.food_items?.reduce(
-                  (sum, item) => sum + item.amount,
-                  0,
-                );
+                const totalAmount = getOrderTotal(order);
 
                 return (
                   <TableRow
@@ -249,7 +265,7 @@ const OrderHistory = () => {
                         </>
                       )}
                     </TableCell>
-                    <TableCell>₹{totalAmount.toFixed(2) || 0}</TableCell>
+                    <TableCell>₹{totalAmount.toFixed(2)}</TableCell>
                     <TableCell align="center">
                       <IconButton
                         color="primary"
@@ -282,7 +298,7 @@ const OrderHistory = () => {
             </TableBody>
           </Table>
           <TablePagination
-            rowsPerPageOptions={[5, 10, 25]}
+            rowsPerPageOptions={[5, 10, 25, { label: 'All', value: -1 }]}
             component="div"
             count={filteredOrders?.length || 0}
             rowsPerPage={rowsPerPage}

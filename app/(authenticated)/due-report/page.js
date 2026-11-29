@@ -19,6 +19,11 @@ import {
   TableHead,
   TableRow,
   Paper,
+  TablePagination,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
 } from '@mui/material';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import PrintIcon from '@mui/icons-material/Print';
@@ -97,8 +102,11 @@ const DueReportPage = () => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState(todaysDate);
   const [searchQuery, setSearchQuery] = useState('');
+  const [typeFilter, setTypeFilter] = useState('All');
   const [filteredData, setFilteredData] = useState([]);
   const [dataToExport, setDataToExport] = useState([]);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   const handleSearch = () => {
     if (!startDate || !endDate) return;
@@ -158,7 +166,8 @@ const DueReportPage = () => {
             .toLowerCase()
             .includes(normalizedSearch)
         : true;
-      return hasDue && inDateRange && matchesSearch;
+      const matchesType = typeFilter === 'All' || inv.type === typeFilter;
+      return hasDue && inDateRange && matchesSearch && matchesType;
     });
 
     // Prepare data for export
@@ -174,14 +183,30 @@ const DueReportPage = () => {
 
     setFilteredData(filteredInvoices);
     setDataToExport(dataToExport);
+    setPage(0);
   };
 
   const handleReset = () => {
     setStartDate('');
     setEndDate(todaysDate);
     setSearchQuery('');
+    setTypeFilter('All');
     setFilteredData([]);
     setDataToExport([]);
+    setPage(0);
+  };
+
+  const paginatedData =
+    rowsPerPage === -1
+      ? filteredData
+      : filteredData.slice(
+          page * rowsPerPage,
+          page * rowsPerPage + rowsPerPage,
+        );
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0);
   };
 
   const componentRef = useRef(null);
@@ -285,7 +310,13 @@ const DueReportPage = () => {
                 justifyContent: 'space-between',
               }}
             >
-              <Box display="flex" alignItems="center" mb={2}>
+              <Box
+                display="flex"
+                alignItems="center"
+                mb={2}
+                flexWrap="wrap"
+                gap={1}
+              >
                 <TextField
                   size="small"
                   label="Customer / Invoice"
@@ -317,6 +348,19 @@ const DueReportPage = () => {
                   InputLabelProps={{ shrink: true }}
                   inputProps={{ max: todaysDate }}
                 />
+                <FormControl size="small" sx={{ minWidth: 150 }}>
+                  <InputLabel id="due-report-type-label">Type</InputLabel>
+                  <Select
+                    labelId="due-report-type-label"
+                    value={typeFilter}
+                    label="Type"
+                    onChange={(event) => setTypeFilter(event.target.value)}
+                  >
+                    <MenuItem value="All">All Types</MenuItem>
+                    <MenuItem value="Room">Room</MenuItem>
+                    <MenuItem value="Restaurant">Restaurant</MenuItem>
+                  </Select>
+                </FormControl>
                 <Button
                   variant="contained"
                   color="primary"
@@ -377,9 +421,23 @@ const DueReportPage = () => {
                     <strong>Total Entries:</strong> {filteredData.length}
                   </Typography>
                   <Typography>
-                    <strong>Total Due Amount:</strong> ₹
+                    <strong>Total Due:</strong> ₹
                     {filteredData
                       .reduce((sum, inv) => sum + (inv.due || 0), 0)
+                      .toFixed(2)}
+                  </Typography>
+                  <Typography>
+                    <strong>Room Due:</strong> ₹
+                    {filteredData
+                      .filter((inv) => inv.type === 'Room')
+                      .reduce((sum, inv) => sum + (Number(inv.due) || 0), 0)
+                      .toFixed(2)}
+                  </Typography>
+                  <Typography>
+                    <strong>Restaurant Due:</strong> ₹
+                    {filteredData
+                      .filter((inv) => inv.type === 'Restaurant')
+                      .reduce((sum, inv) => sum + (Number(inv.due) || 0), 0)
                       .toFixed(2)}
                   </Typography>
                   <Typography>
@@ -418,7 +476,7 @@ const DueReportPage = () => {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {filteredData?.map((row) => (
+                  {paginatedData.map((row) => (
                     <TableRow key={row.documentId}>
                       <TableCell>
                         <Typography
@@ -471,6 +529,15 @@ const DueReportPage = () => {
                   )}
                 </TableBody>
               </Table>
+              <TablePagination
+                component="div"
+                count={filteredData.length}
+                page={page}
+                rowsPerPage={rowsPerPage}
+                rowsPerPageOptions={[5, 10, 25, { label: 'All', value: -1 }]}
+                onPageChange={(event, newPage) => setPage(newPage)}
+                onRowsPerPageChange={handleChangeRowsPerPage}
+              />
             </TableContainer>
           </Box>
           <Box sx={{ display: 'none' }}>
