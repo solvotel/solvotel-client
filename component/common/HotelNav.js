@@ -859,6 +859,18 @@ const HotelNav = ({ auth, logout }) => {
                   <ListItem disablePadding>
                     <ListItemButton
                       component={Link}
+                      href="/restaurant/order-history"
+                      onClick={toggleDrawer(false)}
+                    >
+                      <ListItemIcon>
+                        <RotateCcwIcon size={16} />
+                      </ListItemIcon>
+                      <ListItemText primary="Order History" />
+                    </ListItemButton>
+                  </ListItem>
+                  <ListItem disablePadding>
+                    <ListItemButton
+                      component={Link}
                       href="/restaurant/menu-items"
                       onClick={toggleDrawer(false)}
                     >

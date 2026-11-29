@@ -28,7 +28,7 @@ export const isDateInRange = (target, start, end) => {
     return targetKey === startKey;
   }
 
-  return targetKey >= startKey && targetKey < endKey;
+  return targetKey >= startKey && targetKey <= endKey;
 };
 
 export const GetTodaysDate = () => {

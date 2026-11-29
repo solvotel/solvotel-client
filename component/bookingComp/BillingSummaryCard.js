@@ -27,6 +27,8 @@ import { UpdateData } from '@/utils/ApiFunctions';
 import { useAuth } from '@/context';
 import { GetCustomDate } from '@/utils/DateFetcher';
 import BillingSummaryPrint from '@/component/printables/BillingSummaryPrint';
+import { TableOrderPrint } from '../printables/TableOrderPrint';
+import { FoodSummaryPrint } from '../printables/FoodSummaryPrint';
 
 export default function BillingSummaryCard({ booking, hotel, permissions }) {
   const { auth } = useAuth();
@@ -121,6 +123,12 @@ export default function BillingSummaryCard({ booking, hotel, permissions }) {
       ErrorToast('Failed to delete food item');
     }
   };
+
+  const foodSummaryPrintComponentRef = useRef(null);
+  const HandleFoodSummaryPrint = useReactToPrint({
+    contentRef: foodSummaryPrintComponentRef,
+    documentTitle: 'table-order',
+  });
   return (
     <>
       <Card sx={{ borderRadius: 4, p: 2 }}>
@@ -363,11 +371,21 @@ export default function BillingSummaryCard({ booking, hotel, permissions }) {
 
         {/* ---- FOOD TABLE ---- */}
         <CardContent>
-          <Box display="flex" alignItems="center" gap={1} mb={1}>
-            <RestaurantIcon color="success" />
-            <Typography variant="subtitle1" fontWeight="bold">
-              Food Items
-            </Typography>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+            <Box display="flex" alignItems="center" gap={1}>
+              <RestaurantIcon color="success" />
+              <Typography variant="subtitle1" fontWeight="bold">
+                Food Items
+              </Typography>
+            </Box>
+            <IconButton
+              onClick={HandleFoodSummaryPrint}
+              color="primary"
+              size="small"
+              title="Print Food Summary"
+            >
+              <Print />
+            </IconButton>
           </Box>
           {foodItems.length === 0 ? (
             <Typography variant="body2" color="text.secondary">
@@ -456,6 +474,14 @@ export default function BillingSummaryCard({ booking, hotel, permissions }) {
           ref={billingSummaryPrintRef}
           booking={booking}
           hotel={hotel}
+        />
+      </Box>
+      <Box style={{ display: 'block' }}>
+        <FoodSummaryPrint
+          ref={foodSummaryPrintComponentRef}
+          orderData={foodItems}
+          profile={hotel}
+          size="58mm"
         />
       </Box>
     </>

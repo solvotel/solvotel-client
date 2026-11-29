@@ -375,6 +375,7 @@ const TableOrdersPage = () => {
         setOpen={setViewOpen}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
+        profileData={profileData}
       />
       {/* Delete Confirmation Dialog */}
       <DeleteDialog

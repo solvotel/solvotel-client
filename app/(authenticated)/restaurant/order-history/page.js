@@ -20,7 +20,7 @@ import {
 } from '@mui/material';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 
-import { GetDataList, DeleteData } from '@/utils/ApiFunctions';
+import { GetDataList, DeleteData, GetSingleData } from '@/utils/ApiFunctions';
 import { useAuth } from '@/context';
 import { Loader } from '@/component/common';
 import { useMemo, useState } from 'react';
@@ -32,14 +32,21 @@ import ViewTableOrder from '@/component/tableOrderComp/ViewTableOrder';
 import { Delete, RemoveRedEyeOutlined } from '@mui/icons-material';
 
 const getOrderTotal = (order) =>
-  order.food_items?.reduce((sum, item) => sum + (Number(item.amount) || 0), 0) ||
-  0;
+  order.food_items?.reduce(
+    (sum, item) => sum + (Number(item.amount) || 0),
+    0,
+  ) || 0;
 
 const OrderHistory = () => {
   const { auth } = useAuth();
   const permissions = CheckUserPermission(auth?.user?.permissions);
   const todaysDate = GetTodaysDate().dateString;
   const orders = GetDataList({ auth, endPoint: 'table-orders' });
+  const profileData = GetSingleData({
+    auth,
+    endPoint: 'hotels',
+    id: auth?.user?.hotel_id,
+  });
 
   const [viewOpen, setViewOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -120,7 +127,7 @@ const OrderHistory = () => {
     setSelectedRow(null);
   };
 
-  if (!orders) return <Loader />;
+  if (!orders || !profileData) return <Loader />;
 
   return (
     <>
@@ -185,7 +192,12 @@ const OrderHistory = () => {
               Reset
             </Button>
           </Stack>
-          <Box sx={{ textAlign: { xs: 'left', md: 'right' }, minWidth: 'fit-content' }}>
+          <Box
+            sx={{
+              textAlign: { xs: 'left', md: 'right' },
+              minWidth: 'fit-content',
+            }}
+          >
             <Typography variant="body2" color="text.secondary">
               Total Sales Amount
             </Typography>
@@ -315,6 +327,7 @@ const OrderHistory = () => {
         setOpen={setViewOpen}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
+        profileData={profileData}
       />
       {/* Delete Confirmation Dialog */}
       <DeleteDialog
