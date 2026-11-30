@@ -476,7 +476,7 @@ export default function BillingSummaryCard({ booking, hotel, permissions }) {
           hotel={hotel}
         />
       </Box>
-      <Box style={{ display: 'block' }}>
+      <Box style={{ display: 'none' }}>
         <FoodSummaryPrint
           ref={foodSummaryPrintComponentRef}
           orderData={foodItems}

@@ -94,7 +94,7 @@ export default function BookingDetailsCard({ booking }) {
           <Stack
             direction={{ xs: 'column', md: 'row' }}
             flexWrap="wrap"
-            spacing={5}
+            spacing={2}
           >
             <Stack direction="row" spacing={1} alignItems="center">
               <CalendarMonth color="success" />
@@ -125,7 +125,11 @@ export default function BookingDetailsCard({ booking }) {
           </Stack>
 
           {/* Booking Meta */}
-          <Stack direction="row" flexWrap="wrap" spacing={2}>
+          <Stack
+            direction={{ xs: 'column', md: 'row' }}
+            flexWrap="wrap"
+            spacing={2}
+          >
             <Typography variant="body2">
               <strong>Booking Type:</strong> {booking?.booking_type || 'N/A'}
             </Typography>
@@ -145,7 +149,11 @@ export default function BookingDetailsCard({ booking }) {
           </Stack>
 
           {/* Guests */}
-          <Stack spacing={3} direction="row">
+          <Stack
+            direction={{ xs: 'column', md: 'row' }}
+            flexWrap="wrap"
+            spacing={2}
+          >
             <Stack direction="row" spacing={1} alignItems="center">
               <SupervisedUserCircle color="warning" />
               <Typography variant="body2">
@@ -167,7 +175,11 @@ export default function BookingDetailsCard({ booking }) {
           </Stack>
 
           {/* Notes */}
-          <Stack spacing={3} direction="row">
+          <Stack
+            direction={{ xs: 'column', md: 'row' }}
+            flexWrap="wrap"
+            spacing={2}
+          >
             <Stack direction="row" spacing={1} alignItems="center">
               <People color="primary" />
               <Typography variant="body2">

@@ -35,6 +35,7 @@ import {
   Paper,
   Grid,
   TablePagination,
+  Autocomplete,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
@@ -183,6 +184,31 @@ const PosOutletInvoiceListPage = () => {
 
     const itemObj = menuItems.find((m) => m.documentId === selectedItem);
     if (!itemObj) return;
+
+    const existingIndex = formData.billing_items.findIndex(
+      (item) => item.item === itemObj.item,
+    );
+
+    if (existingIndex !== -1) {
+      const updatedItems = [...formData.billing_items];
+      const existingItem = { ...updatedItems[existingIndex] };
+      existingItem.qty = (parseFloat(existingItem.qty) || 0) + 1;
+      existingItem.total = parseFloat(
+        (
+          existingItem.qty *
+          (parseFloat(existingItem.rate) || 0) *
+          (1 +
+            ((parseFloat(existingItem.cgst) || 0) +
+              (parseFloat(existingItem.sgst) || 0)) /
+              100)
+        ).toFixed(2),
+      );
+      updatedItems[existingIndex] = existingItem;
+
+      setFormData({ ...formData, billing_items: updatedItems });
+      setSelectedItem('');
+      return;
+    }
 
     const rate = itemObj.rate || 0;
     const cgst = itemObj.cgst || 0;
@@ -798,24 +824,30 @@ const PosOutletInvoiceListPage = () => {
               )}
               <Grid container spacing={2} alignItems="center" mb={2}>
                 <Grid item size={{ xs: 10 }}>
-                  <TextField
-                    select
-                    margin="dense"
-                    label="Select Menu Item"
-                    size="small"
-                    fullWidth
-                    InputLabelProps={{ shrink: true }}
-                    value={selectedItem || ''}
-                    onChange={(e) => setSelectedItem(e.target.value)}
-                    SelectProps={{ native: true }}
-                  >
-                    <option value="">-- Select --</option>
-                    {menuItems?.map((cat) => (
-                      <option key={cat.documentId} value={cat.documentId}>
-                        {cat?.item}
-                      </option>
-                    ))}
-                  </TextField>
+                  <Autocomplete
+                    options={menuItems || []}
+                    value={
+                      menuItems?.find(
+                        (item) => item.documentId === selectedItem,
+                      ) || null
+                    }
+                    getOptionLabel={(option) => option?.item || ''}
+                    isOptionEqualToValue={(option, value) =>
+                      option.documentId === value.documentId
+                    }
+                    onChange={(_, value) =>
+                      setSelectedItem(value?.documentId || '')
+                    }
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        margin="dense"
+                        label="Select Menu Item"
+                        size="small"
+                        fullWidth
+                      />
+                    )}
+                  />
                 </Grid>
                 <Grid item size={{ xs: 2 }}>
                   <Button

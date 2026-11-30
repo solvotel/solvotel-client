@@ -129,8 +129,8 @@ const RestaurantPosInvoice = React.forwardRef((props, ref) => {
 
       <div style={{ textAlign: 'right' }}>
         <p>Subtotal (Rate): ₹{invoice?.total_amount}</p>
-        <p>SGST: ₹{invoice?.tax / 2}</p>
-        <p>CGST: ₹{invoice?.tax / 2}</p>
+        <p>SGST (2.5%): ₹{invoice?.tax / 2}</p>
+        <p>CGST (2.5%): ₹{invoice?.tax / 2}</p>
         <p style={{ fontWeight: 'bold' }}>Total: ₹{invoice?.payable_amount}</p>
       </div>
 

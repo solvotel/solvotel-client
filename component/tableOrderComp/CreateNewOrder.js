@@ -38,6 +38,28 @@ const CreateNewOrder = ({
     const itemObj = menuItems.find((m) => m.documentId === selectedItem);
     if (!itemObj) return;
 
+    const existingIndex = formData.food_items.findIndex(
+      (item) => item.item === itemObj.item,
+    );
+
+    if (existingIndex !== -1) {
+      const updatedItems = [...formData.food_items];
+      const existingItem = { ...updatedItems[existingIndex] };
+      existingItem.qty = (parseFloat(existingItem.qty) || 0) + 1;
+      existingItem.amount = parseFloat(
+        (
+          existingItem.qty *
+          (parseFloat(existingItem.rate) || 0) *
+          (1 + (parseFloat(existingItem.gst) || 0) / 100)
+        ).toFixed(2),
+      );
+      updatedItems[existingIndex] = existingItem;
+
+      setFormData({ ...formData, food_items: updatedItems });
+      setSelectedItem('');
+      return;
+    }
+
     const rate = parseFloat(itemObj.rate) || 0;
     const gstPercent = parseFloat(itemObj.gst) || 0;
     const amount = rate + (rate * gstPercent) / 100;

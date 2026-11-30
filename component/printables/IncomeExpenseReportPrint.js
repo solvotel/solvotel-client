@@ -135,7 +135,7 @@ const IncomeExpenseReportPrint = React.forwardRef((props, ref) => {
           <TableHead sx={{ backgroundColor: 'red', color: 'white' }}>
             <TableRow>
               <HeadingCell sx={{ color: 'white' }}>Date</HeadingCell>
-              <HeadingCell sx={{ color: 'white' }}>Category</HeadingCell>
+              <HeadingCell sx={{ color: 'white' }}>Source</HeadingCell>
 
               <HeadingCell align="right" sx={{ color: 'white' }}>
                 Amount (₹)
@@ -146,14 +146,13 @@ const IncomeExpenseReportPrint = React.forwardRef((props, ref) => {
             {[
               ...filteredData.otherExpenses.map((i) => ({
                 date: i.date,
-                category: 'Other Expense',
-                description: i.title,
+                source: i.title || '-',
                 amount: i.amount,
               })),
             ].map((row, index) => (
               <TableRow key={index}>
                 <BodyCell>{GetCustomDate(row.date)}</BodyCell>
-                <BodyCell>{row.category}</BodyCell>
+                <BodyCell>{row.source}</BodyCell>
 
                 <BodyCell align="right">
                   {Number(row.amount)?.toLocaleString('en-IN', {

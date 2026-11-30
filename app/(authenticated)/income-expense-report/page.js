@@ -141,7 +141,7 @@ const IncomeExpenseReportPage = () => {
     ...reportData.otherExpenses.map((entry) => ({
       Type: 'Expense',
       Date: GetCustomDate(entry.date) || '-',
-      Source: 'Other Expense',
+      Source: entry.title || '-',
       'Invoice No': entry.id || '-',
       Amount: Number(entry.amount) || 0,
     })),
@@ -396,7 +396,7 @@ const IncomeExpenseReportPage = () => {
                   <TableHead sx={{ backgroundColor: 'red', color: 'white' }}>
                     <TableRow>
                       <TableCell sx={{ color: 'white' }}>Date</TableCell>
-                      <TableCell sx={{ color: 'white' }}>Category</TableCell>
+                      <TableCell sx={{ color: 'white' }}>Source</TableCell>
                       <TableCell sx={{ color: 'white' }}>Invoice No</TableCell>
                       {/* <TableCell sx={{ color: 'white' }}>MOP</TableCell> */}
                       <TableCell align="right" sx={{ color: 'white' }}>
@@ -408,8 +408,7 @@ const IncomeExpenseReportPage = () => {
                     {[
                       ...filteredData.otherExpenses.map((i) => ({
                         date: i.date,
-                        category: 'Other Expense',
-                        description: i.title,
+                        source: i.title || '-',
                         amount: i.amount,
                         mop: '-',
                         invNo: i.id || '-',
@@ -418,7 +417,7 @@ const IncomeExpenseReportPage = () => {
                     ].map((row, index) => (
                       <TableRow key={index}>
                         <TableCell>{GetCustomDate(row.date)}</TableCell>
-                        <TableCell>{row.category}</TableCell>
+                        <TableCell>{row.source}</TableCell>
                         <TableCell>
                           <Link
                             href={row.url || '#'}

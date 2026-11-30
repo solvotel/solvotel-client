@@ -176,6 +176,28 @@ const RestaurantInvoiceListPage = () => {
     const itemObj = menuItems.find((m) => m.documentId === selectedItem);
     if (!itemObj) return;
 
+    const existingIndex = formData.menu_items.findIndex(
+      (item) => item.item === itemObj.item,
+    );
+
+    if (existingIndex !== -1) {
+      const updatedItems = [...formData.menu_items];
+      const existingItem = { ...updatedItems[existingIndex] };
+      existingItem.qty = (parseFloat(existingItem.qty) || 0) + 1;
+      existingItem.amount = parseFloat(
+        (
+          existingItem.qty *
+          (parseFloat(existingItem.rate) || 0) *
+          (1 + (parseFloat(existingItem.gst) || 0) / 100)
+        ).toFixed(2),
+      );
+      updatedItems[existingIndex] = existingItem;
+
+      setFormData({ ...formData, menu_items: updatedItems });
+      setSelectedItem('');
+      return;
+    }
+
     const rate = itemObj.rate || 0;
     const gstPercent = itemObj.gst || 0;
     const gstValue = (rate * gstPercent) / 100;

@@ -53,8 +53,6 @@ const TableOrderPrint = React.forwardRef((props, ref) => {
       }}
     >
       <div style={{ textAlign: 'center' }}>
-        <h3>Order Summary</h3>
-        <Divider sx={{ my: 1 }} />
         <h2 style={{ margin: 0, fontWeight: 'bold' }}>{profile.res_name}</h2>
         <p style={{ margin: 0 }}>
           {profile.res_address_line1}, {profile.res_address_line2}
@@ -75,7 +73,6 @@ const TableOrderPrint = React.forwardRef((props, ref) => {
       </div>
       <Divider sx={{ my: 1 }} />
 
-      <p>orderData No: {orderData?.orderData_no}</p>
       <p>
         Date: {GetCustomDate(orderData?.date)} | Time: {orderData?.time}
       </p>
@@ -133,8 +130,8 @@ const TableOrderPrint = React.forwardRef((props, ref) => {
 
       <div style={{ textAlign: 'right' }}>
         <p>Subtotal (Rate): ₹{totalAmount?.toFixed(2)}</p>
-        <p>SGST: ₹{(tax / 2)?.toFixed(2)}</p>
-        <p>CGST: ₹{(tax / 2)?.toFixed(2)}</p>
+        <p>SGST (2.5%): ₹{(tax / 2)?.toFixed(2)}</p>
+        <p>CGST (2.5%): ₹{(tax / 2)?.toFixed(2)}</p>
         <p style={{ fontWeight: 'bold' }}>Total: ₹{payable?.toFixed(2)}</p>
       </div>
     </div>
