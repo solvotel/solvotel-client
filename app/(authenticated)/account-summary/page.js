@@ -66,6 +66,7 @@ const AccountSummaryPage = () => {
     auth,
     endPoint: 'restaurant-invoices',
   });
+  const roomInvoices = GetDataList({ auth, endPoint: 'room-invoices' });
   const incomes = GetDataList({ auth, endPoint: 'incomes' });
   const expenses = GetDataList({ auth, endPoint: 'expenses' });
   const paymentMethods = GetDataList({ auth, endPoint: 'payment-methods' });
@@ -123,14 +124,20 @@ const AccountSummaryPage = () => {
     };
 
     roomBookings?.forEach((booking) => {
+      const roomInvoice = roomInvoices?.find(
+        (invoice) =>
+          invoice.room_booking?.documentId === booking.documentId,
+      );
+      const roomInvoiceNumber =
+        roomInvoice?.invoice_no || booking.booking_id || 'N/A';
+
       booking.payment_tokens?.forEach((payment) => {
         addTransaction({
           date: payment.date,
           type: 'Room',
           documentId: booking.documentId,
           uid: booking.booking_id,
-          description:
-            payment.remark || `Room booking ${booking.booking_id || ''}`.trim(),
+          description: `Room Invoice ${roomInvoiceNumber}`,
           mop: payment.mode,
           amount: payment.amount,
           customerName: booking.customer?.name,
@@ -150,9 +157,7 @@ const AccountSummaryPage = () => {
           type: 'Room',
           documentId: booking.documentId,
           uid: booking.booking_id,
-          description:
-            payment?.remark ||
-            `Room booking advance ${booking.booking_id || ''}`.trim(),
+          description: `Room Advance ${booking.booking_id || 'N/A'}`,
           mop: payment?.mode,
           amount: payment?.amount,
           customerName: booking.customer?.name,
@@ -168,9 +173,7 @@ const AccountSummaryPage = () => {
           type: 'Restaurant',
           documentId: invoice.documentId,
           uid: invoice.invoice_no,
-          description:
-            payment.remark ||
-            `Restaurant invoice ${invoice.invoice_no || ''}`.trim(),
+          description: `Restaurant Invoice ${invoice.invoice_no || 'N/A'}`,
           mop: payment.mop,
           amount: payment.amount,
           customerName: invoice.customer_name,
@@ -185,7 +188,7 @@ const AccountSummaryPage = () => {
         type: 'Income',
         documentId: income.documentId,
         uid: income.id,
-        description: `Income: ${income.title || 'Other income'}${income.description ? ` — ${income.description}` : ''}`,
+        description: `Income: ${income.title || 'Other income'}`,
         mop: income.mop,
         amount: income.amount,
       });
@@ -197,7 +200,7 @@ const AccountSummaryPage = () => {
         type: 'Expense',
         documentId: expense.documentId,
         uid: expense.id,
-        description: `Expense: ${expense.title || 'Expense'}${expense.description ? ` — ${expense.description}` : ''}`,
+        description: `Expense: ${expense.title || 'Expense'}`,
         mop: expense.mop,
         amount: expense.amount,
       });
@@ -428,6 +431,7 @@ const AccountSummaryPage = () => {
   if (
     !roomBookings ||
     !restaurantInvoices ||
+    !roomInvoices ||
     !incomes ||
     !expenses ||
     !paymentMethods

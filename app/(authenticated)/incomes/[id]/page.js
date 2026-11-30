@@ -56,7 +56,7 @@ export default function Page({ params }) {
           mb={3}
         >
           <Typography variant="h5" fontWeight="bold">
-            Expense ID: {data?.id}
+            Income ID: {data?.id}
           </Typography>
         </Box>
 

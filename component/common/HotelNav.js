@@ -460,6 +460,11 @@ const HotelNav = ({ auth, logout }) => {
                         icon: <Calculator size={16} />,
                         label: 'Collection Report',
                       },
+                      {
+                        href: '/account-summary',
+                        icon: <FileChartColumn size={16} />,
+                        label: 'Account Summary',
+                      },
                     ]}
                   />
                 )}
@@ -1097,6 +1102,18 @@ const HotelNav = ({ auth, logout }) => {
                         <Calculator size={16} />
                       </ListItemIcon>
                       <ListItemText primary="Collection Report" />
+                    </ListItemButton>
+                  </ListItem>
+                  <ListItem disablePadding>
+                    <ListItemButton
+                      component={Link}
+                      href="/account-summary"
+                      onClick={toggleDrawer(false)}
+                    >
+                      <ListItemIcon>
+                        <FileChartColumn size={16} />
+                      </ListItemIcon>
+                      <ListItemText primary="Account Summary" />
                     </ListItemButton>
                   </ListItem>
                 </List>
