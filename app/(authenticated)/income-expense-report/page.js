@@ -45,6 +45,7 @@ const IncomeExpenseReportPage = () => {
   });
   const roomInvoices = GetDataList({ auth, endPoint: 'room-invoices' });
   const otherExpenses = GetDataList({ auth, endPoint: 'expenses' });
+  const otherIncomes = GetDataList({ auth, endPoint: 'incomes' });
 
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState(todaysDate);
@@ -52,6 +53,7 @@ const IncomeExpenseReportPage = () => {
   const [filteredData, setFilteredData] = useState({
     restaurantInvoices: [],
     roomInvoices: [],
+    otherIncomes: [],
     otherExpenses: [],
   });
 
@@ -74,6 +76,7 @@ const IncomeExpenseReportPage = () => {
     setFilteredData({
       restaurantInvoices: filterByDate(restaurantInvoices),
       roomInvoices: filterByDate(roomInvoices),
+      otherIncomes: filterByDate(otherIncomes),
       otherExpenses: filterByDate(otherExpenses),
     });
   };
@@ -88,6 +91,10 @@ const IncomeExpenseReportPage = () => {
         incomeSource === 'All' || incomeSource === 'Room Invoice'
           ? filteredData.roomInvoices
           : [],
+      otherIncomes:
+        incomeSource === 'All' || incomeSource === 'Other Income'
+          ? filteredData.otherIncomes
+          : [],
       otherExpenses: filteredData.otherExpenses,
     }),
     [filteredData, incomeSource],
@@ -99,7 +106,13 @@ const IncomeExpenseReportPage = () => {
     documentTitle: 'income-expense-report',
   });
 
-  if (!restaurantInvoices || !roomInvoices || !otherExpenses) return <Loader />;
+  if (
+    !restaurantInvoices ||
+    !roomInvoices ||
+    !otherIncomes ||
+    !otherExpenses
+  )
+    return <Loader />;
 
   // Totals
   const incomeTotal =
@@ -109,6 +122,10 @@ const IncomeExpenseReportPage = () => {
     ) || 0) +
     (reportData.roomInvoices?.reduce(
       (acc, i) => acc + (parseFloat(i.payable_amount) || 0),
+      0,
+    ) || 0) +
+    (reportData.otherIncomes?.reduce(
+      (acc, i) => acc + (parseFloat(i.amount) || 0),
       0,
     ) || 0);
 
@@ -137,6 +154,13 @@ const IncomeExpenseReportPage = () => {
       Source: 'Room Invoice',
       'Invoice No': invoice.invoice_no || '-',
       Amount: Number(invoice.payable_amount) || 0,
+    })),
+    ...reportData.otherIncomes.map((entry) => ({
+      Type: 'Income',
+      Date: GetCustomDate(entry.date) || '-',
+      Source: entry.title || 'Other Income',
+      'Invoice No': entry.id || '-',
+      Amount: Number(entry.amount) || 0,
     })),
     ...reportData.otherExpenses.map((entry) => ({
       Type: 'Expense',
@@ -260,6 +284,7 @@ const IncomeExpenseReportPage = () => {
                   Restaurant Invoice
                 </MenuItem>
                 <MenuItem value="Room Invoice">Room Invoice</MenuItem>
+                <MenuItem value="Other Income">Other Income</MenuItem>
               </Select>
             </FormControl>
             <Button variant="contained" onClick={handleSearch}>
@@ -341,6 +366,15 @@ const IncomeExpenseReportPage = () => {
                         invNo: i.invoice_no,
                         url: `/front-office/room-invoice/${i.documentId}`,
                       })),
+                      ...reportData.otherIncomes.map((i) => ({
+                        date: i.date,
+                        source: i.title || 'Other Income',
+                        details: i.description,
+                        amount: i.amount,
+                        mop: i.mop || '-',
+                        invNo: i.id || '-',
+                        url: `/incomes/${i.documentId}`,
+                      })),
                     ].map((row, index) => (
                       <TableRow key={index}>
                         <TableCell>{GetCustomDate(row.date)}</TableCell>
@@ -355,7 +389,7 @@ const IncomeExpenseReportPage = () => {
                         </TableCell>
                         {/* <TableCell>{row.mop}</TableCell> */}
                         <TableCell align="right">
-                          {row.amount?.toLocaleString('en-IN', {
+                          {Number(row.amount || 0).toLocaleString('en-IN', {
                             minimumFractionDigits: 2,
                           })}
                         </TableCell>

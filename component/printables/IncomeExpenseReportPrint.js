@@ -95,13 +95,19 @@ const IncomeExpenseReportPrint = React.forwardRef((props, ref) => {
                 details: i.guest_name,
                 amount: i.payable_amount,
               })),
+              ...filteredData.otherIncomes.map((i) => ({
+                date: i.date,
+                source: i.title || 'Other Income',
+                details: i.description,
+                amount: i.amount,
+              })),
             ].map((row, index) => (
               <TableRow key={index}>
                 <BodyCell>{GetCustomDate(row.date)}</BodyCell>
                 <BodyCell>{row.source}</BodyCell>
 
                 <BodyCell align="right">
-                  {row.amount?.toLocaleString('en-IN', {
+                  {Number(row.amount || 0).toLocaleString('en-IN', {
                     minimumFractionDigits: 2,
                   })}
                 </BodyCell>

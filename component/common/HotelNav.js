@@ -425,6 +425,11 @@ const HotelNav = ({ auth, logout }) => {
                         icon: <ClipboardList size={16} />,
                         label: 'Manage Expenses',
                       },
+                      {
+                        href: '/incomes',
+                        icon: <Banknote size={16} />,
+                        label: 'Manage Income',
+                      },
                       // {
                       //   href: '/inventory/stock-report',
                       //   icon: <ShoppingCart size={16} />,
@@ -1008,6 +1013,18 @@ const HotelNav = ({ auth, logout }) => {
                         <ClipboardList size={16} />
                       </ListItemIcon>
                       <ListItemText primary="Manage Expenses" />
+                    </ListItemButton>
+                  </ListItem>
+                  <ListItem disablePadding>
+                    <ListItemButton
+                      component={Link}
+                      href="/incomes"
+                      onClick={toggleDrawer(false)}
+                    >
+                      <ListItemIcon>
+                        <Banknote size={16} />
+                      </ListItemIcon>
+                      <ListItemText primary="Manage Income" />
                     </ListItemButton>
                   </ListItem>
                   {/* <ListItem disablePadding>
