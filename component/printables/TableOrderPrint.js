@@ -72,7 +72,12 @@ const TableOrderPrint = React.forwardRef((props, ref) => {
         )}
       </div>
       <Divider sx={{ my: 1 }} />
-
+      <p>
+        {orderData?.room_no
+          ? `Room No: ${orderData?.room_no} | `
+          : `Table No: ${orderData?.table_no}`}
+        Bill: {orderData?.order_id}
+      </p>
       <p>
         Date: {GetCustomDate(orderData?.date)} | Time: {orderData?.time}
       </p>

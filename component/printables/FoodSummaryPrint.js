@@ -99,14 +99,14 @@ const FoodSummaryPrint = React.forwardRef((props, ref) => {
           <p style={{ margin: 0 }}>FSSAI No: {profile?.res_ffsai_no}</p>
         )}
       </div>
-      <Divider sx={{ my: 1 }} />
+      {/* <Divider sx={{ my: 1 }} /> */}
 
-      {orderData?.date && (
+      {/* {orderData?.date && (
         <p>
           Date: {GetCustomDate(orderData.date)}
           {orderData?.time && ` | Time: ${orderData.time}`}
         </p>
-      )}
+      )} */}
 
       <Divider sx={{ my: 1 }} />
 
