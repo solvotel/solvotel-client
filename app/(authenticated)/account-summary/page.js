@@ -31,14 +31,29 @@ import { GetCustomDate, GetTodaysDate } from '@/utils/DateFetcher';
 import { useReactToPrint } from 'react-to-print';
 import { exportToExcel } from '@/utils/exportToExcel';
 import { AccountSummaryPrint } from '@/component/printables/AccountSummaryPrint';
+import { ErrorToast } from '@/utils/GenerateToast';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
+const loadPdfFont = async () => {
+  const response = await fetch('/fonts/NotoSans-Regular.ttf');
+  if (!response.ok) {
+    throw new Error(`Failed to load PDF font: ${response.status}`);
+  }
+
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  let binary = '';
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return btoa(binary);
+};
+
 const formatAmount = (value) =>
-  Number(value || 0).toLocaleString('en-IN', {
+  `₹ ${Number(value || 0).toLocaleString('en-IN', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  });
+  })}`;
 
 const formatDateTime = (value, timeZone = 'Asia/Kolkata') => {
   if (!value) return '-';
@@ -133,8 +148,7 @@ const AccountSummaryPage = () => {
 
     roomBookings?.forEach((booking) => {
       const roomInvoice = roomInvoices?.find(
-        (invoice) =>
-          invoice.room_booking?.documentId === booking.documentId,
+        (invoice) => invoice.room_booking?.documentId === booking.documentId,
       );
       const roomInvoiceNumber =
         roomInvoice?.invoice_no || booking.booking_id || 'N/A';
@@ -145,7 +159,7 @@ const AccountSummaryPage = () => {
           type: 'Room',
           documentId: booking.documentId,
           uid: booking.booking_id,
-          description: `Room Invoice ${roomInvoiceNumber}`,
+          description: `Room Sales ${roomInvoiceNumber}`,
           mop: payment.mode,
           amount: payment.amount,
           customerName: booking.customer?.name,
@@ -181,7 +195,7 @@ const AccountSummaryPage = () => {
           type: 'Restaurant',
           documentId: invoice.documentId,
           uid: invoice.invoice_no,
-          description: `Restaurant Invoice ${invoice.invoice_no || 'N/A'}`,
+          description: `Restaurant Sales ${invoice.invoice_no || 'N/A'}`,
           mop: payment.mop,
           amount: payment.amount,
           customerName: invoice.customer_name,
@@ -258,8 +272,8 @@ const AccountSummaryPage = () => {
     'Date / Time': formatDateTime(transaction.time_stamp),
     Description: transaction.description,
     'Payment Mode / Remarks': formatPaymentMode(transaction),
-    'Debit (₹)': transaction.debit || '',
-    'Credit (₹)': transaction.credit || '',
+    'Debit (₹)': transaction.debit ? formatAmount(transaction.debit) : '',
+    'Credit (₹)': transaction.credit ? formatAmount(transaction.credit) : '',
   }));
 
   const componentRef = useRef(null);
@@ -272,8 +286,18 @@ const AccountSummaryPage = () => {
     exportToExcel(exportData, 'account_summary_ledger_statement');
   };
 
-  const handleExportPdf = () => {
+  const handleExportPdf = async () => {
     const doc = new jsPDF({ orientation: 'landscape' });
+    try {
+      const fontData = await loadPdfFont();
+      doc.addFileToVFS('NotoSans-Regular.ttf', fontData);
+      doc.addFont('NotoSans-Regular.ttf', 'NotoSans', 'normal');
+    } catch (error) {
+      console.error('Failed to load the PDF font for account summary', error);
+      ErrorToast('Unable to generate the PDF. Please try again.');
+      return;
+    }
+
     const reportPeriod = `${GetCustomDate(startDate) || '-'} – ${GetCustomDate(endDate) || '-'}`;
     const accountType =
       selectedMop === 'All' ? 'All payment modes' : selectedMop;
@@ -305,7 +329,7 @@ const AccountSummaryPage = () => {
     let startY = doc.lastAutoTable.finalY + 7;
     autoTable(doc, {
       startY,
-      head: [['METRIC', 'DETAILS', 'AMOUNT (₹)']],
+      head: [['METRIC', 'DETAILS', 'AMOUNT (INR)']],
       body: [
         [
           'TOTAL DEBIT',
@@ -325,6 +349,7 @@ const AccountSummaryPage = () => {
       ],
       headStyles: { fillColor: [20, 47, 80] },
       styles: { fontSize: 8, cellPadding: 2 },
+      columnStyles: { 2: { font: 'NotoSans', fontStyle: 'normal' } },
       didParseCell: (data) => {
         if (
           data.section === 'body' &&
@@ -362,11 +387,21 @@ const AccountSummaryPage = () => {
     autoTable(doc, {
       startY,
       head: [
-        ['PAYMENT MODE', 'DEBIT (₹)', 'CREDIT (₹)', 'AVAILABLE BALANCE (₹)'],
+        [
+          'PAYMENT MODE',
+          'DEBIT (INR)',
+          'CREDIT (INR)',
+          'AVAILABLE BALANCE (INR)',
+        ],
       ],
       body: paymentModeRows,
       headStyles: { fillColor: [20, 47, 80] },
       styles: { fontSize: 8, cellPadding: 2 },
+      columnStyles: {
+        1: { font: 'NotoSans', fontStyle: 'normal' },
+        2: { font: 'NotoSans', fontStyle: 'normal' },
+        3: { font: 'NotoSans', fontStyle: 'normal' },
+      },
       didParseCell: (data) => {
         if (data.section === 'body' && data.column.index === 1) {
           data.cell.styles.textColor = [33, 128, 77];
@@ -385,8 +420,8 @@ const AccountSummaryPage = () => {
           'DATE / TIME',
           'DESCRIPTION',
           'MODE / REMARKS',
-          'DEBIT (₹)',
-          'CREDIT (₹)',
+          'DEBIT (INR)',
+          'CREDIT (INR)',
         ],
       ],
       body: displayData.map((transaction) => [
@@ -398,6 +433,10 @@ const AccountSummaryPage = () => {
       ]),
       headStyles: { fillColor: [20, 47, 80] },
       styles: { fontSize: 8, cellPadding: 2, overflow: 'linebreak' },
+      columnStyles: {
+        3: { font: 'NotoSans', fontStyle: 'normal' },
+        4: { font: 'NotoSans', fontStyle: 'normal' },
+      },
       didParseCell: (data) => {
         if (
           data.section === 'body' &&

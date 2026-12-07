@@ -40,6 +40,7 @@ const ViewTableOrder = ({
   setSelectedRow,
   profileData,
 }) => {
+  console.log('ViewTableOrder selectedRow:', selectedRow);
   const theme = useTheme();
 
   // Calculate totals
@@ -144,7 +145,7 @@ const ViewTableOrder = ({
                       variant="caption"
                       sx={{ opacity: 0.8, fontSize: '0.7rem' }}
                     >
-                      Table No.
+                      {selectedRow?.room_no ? 'Room No.' : 'Table No.'}
                     </Typography>
                     <Typography
                       variant="body1"

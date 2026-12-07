@@ -191,7 +191,7 @@ const RoomInvoiceListPage = () => {
           <Link underline="hover" color="inherit" href="/dashboard">
             Dashboard
           </Link>
-          <Typography color="text.primary">Room Saless</Typography>
+          <Typography color="text.primary">Room Invoices</Typography>
         </Breadcrumbs>
       </Box>
 

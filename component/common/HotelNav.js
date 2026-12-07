@@ -240,7 +240,7 @@ const HotelNav = ({ auth, logout }) => {
                       {
                         href: '/front-office/room-invoice',
                         icon: <ClipboardList size={16} />,
-                        label: 'Room Sales',
+                        label: 'Room Invoice',
                       },
                       {
                         href: '/front-office/checkout-report',
@@ -332,7 +332,7 @@ const HotelNav = ({ auth, logout }) => {
                       {
                         href: '/restaurant/invoices',
                         icon: <Receipt size={16} />,
-                        label: 'Restaurant Sales',
+                        label: 'Restaurant Invoice',
                       },
                       {
                         href: '/restaurant/order-history',
@@ -457,13 +457,13 @@ const HotelNav = ({ auth, logout }) => {
                       {
                         href: '/front-office/room-invoice-report',
                         icon: <ClipboardList size={16} />,
-                        label: 'Room Sales Report',
+                        label: 'Room Invoice Report',
                       },
 
                       {
                         href: '/restaurant/invoice-report',
                         icon: <Utensils size={16} />,
-                        label: 'Restaurant Sales report',
+                        label: 'Restaurant Invoice report',
                       },
                     ]}
                   />
@@ -719,7 +719,7 @@ const HotelNav = ({ auth, logout }) => {
                       <ListItemIcon>
                         <ClipboardList size={16} />
                       </ListItemIcon>
-                      <ListItemText primary="Room Sales" />
+                      <ListItemText primary="Room Invoice" />
                     </ListItemButton>
                   </ListItem>
                   <ListItem disablePadding>
@@ -863,7 +863,7 @@ const HotelNav = ({ auth, logout }) => {
                       <ListItemIcon>
                         <Receipt size={16} />
                       </ListItemIcon>
-                      <ListItemText primary="Restaurant Sales" />
+                      <ListItemText primary="Restaurant Invoice" />
                     </ListItemButton>
                   </ListItem>
                   <ListItem disablePadding>
@@ -1102,7 +1102,7 @@ const HotelNav = ({ auth, logout }) => {
                       <ListItemIcon>
                         <ClipboardList size={16} />
                       </ListItemIcon>
-                      <ListItemText primary="Room Sales Report" />
+                      <ListItemText primary="Room Invoice Report" />
                     </ListItemButton>
                   </ListItem>
                   <ListItem disablePadding>
@@ -1114,7 +1114,7 @@ const HotelNav = ({ auth, logout }) => {
                       <ListItemIcon>
                         <Utensils size={16} />
                       </ListItemIcon>
-                      <ListItemText primary="Restaurant Sales report" />
+                      <ListItemText primary="Restaurant Invoice report" />
                     </ListItemButton>
                   </ListItem>
                 </List>

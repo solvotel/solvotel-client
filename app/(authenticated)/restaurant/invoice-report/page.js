@@ -155,7 +155,7 @@ const InvoiceReportPage = () => {
       })}`;
 
     doc.setFontSize(16);
-    doc.text('Restaurant Sales report', 14, 16);
+    doc.text('Restaurant Invoice report', 14, 16);
     doc.setFontSize(10);
     doc.text(
       `Start Date: ${GetCustomDate(startDate) || '-'}    End Date: ${GetCustomDate(endDate) || '-'}`,
@@ -227,7 +227,9 @@ const InvoiceReportPage = () => {
           <Link underline="hover" color="inherit" href="/dashboard">
             Dashboard
           </Link>
-          <Typography color="text.primary">Restaurant Sales report</Typography>
+          <Typography color="text.primary">
+            Restaurant Invoice report
+          </Typography>
         </Breadcrumbs>
       </Box>
       {!data ? (

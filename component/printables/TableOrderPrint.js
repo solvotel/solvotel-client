@@ -23,6 +23,8 @@ const CustomTableCell = styled(TableCell)`
 // forwardRef is required for react-to-print
 const TableOrderPrint = React.forwardRef((props, ref) => {
   const { orderData, profile, size } = props;
+  const roomNo = orderData?.room_no;
+  const tableNo = orderData?.table?.table_no || orderData?.table_no;
 
   // Calculate totals
   const calculateTotals = () => {
@@ -73,9 +75,10 @@ const TableOrderPrint = React.forwardRef((props, ref) => {
       </div>
       <Divider sx={{ my: 1 }} />
       <p>
-        {orderData?.room_no
-          ? `Room No: ${orderData?.room_no} | `
-          : `Table No: ${orderData?.table_no}`}
+        {roomNo
+          ? `Room No: ${roomNo}`
+          : `Table No: ${tableNo || 'N/A'}`}
+        {' | '}
         Bill: {orderData?.order_id}
       </p>
       <p>

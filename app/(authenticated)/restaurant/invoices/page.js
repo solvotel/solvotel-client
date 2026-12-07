@@ -507,7 +507,7 @@ const RestaurantInvoiceListPage = () => {
           <Link underline="hover" color="inherit" href="/dashboard">
             Dashboard
           </Link>
-          <Typography color="text.primary">Restaurant Sales</Typography>
+          <Typography color="text.primary">Restaurant Invoice</Typography>
         </Breadcrumbs>
       </Box>
       {!data || !menuItems || !paymentMethods | !profileData ? (

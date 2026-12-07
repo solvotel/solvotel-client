@@ -30,25 +30,6 @@ const TableGrid = ({
   setViewOpen,
   setSelectedRow,
 }) => {
-  // Get order count for a table
-  const getOrderItemCount = (order) => {
-    if (!order?.order_items) return 0;
-    return order.order_items.reduce(
-      (sum, item) => sum + (item.quantity || 0),
-      0,
-    );
-  };
-
-  // Get formatted time
-  const getOrderDuration = (order) => {
-    if (!order?.createdAt) return '';
-    const created = new Date(order.createdAt);
-    const now = new Date();
-    const diffMinutes = Math.floor((now - created) / 60000);
-    if (diffMinutes < 60) return `${diffMinutes}m`;
-    return `${Math.floor(diffMinutes / 60)}h ${diffMinutes % 60}m`;
-  };
-
   return (
     <Box>
       {/* Header with stats */}
