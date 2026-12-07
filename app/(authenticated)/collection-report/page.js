@@ -19,6 +19,10 @@ import {
   TableHead,
   TableRow,
   Paper,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
 } from '@mui/material';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import PrintIcon from '@mui/icons-material/Print';
@@ -51,6 +55,7 @@ const CollectionReportPage = () => {
   const [filteredData, setFilteredData] = useState([]);
   const [allPayments, setAllPayments] = useState([]);
   const [selectedMop, setSelectedMop] = useState('');
+  const [selectedType, setSelectedType] = useState('All');
   const [stats, setStats] = useState({});
 
   const formatDateTime = (value, timeZone = 'Asia/Kolkata') => {
@@ -192,9 +197,28 @@ const CollectionReportPage = () => {
     setSelectedMop((current) => (current === mop ? '' : mop));
   };
 
+  const sourceFilteredData =
+    selectedType === 'All'
+      ? filteredData
+      : filteredData.filter((payment) => payment.type === selectedType);
   const displayData = selectedMop
-    ? filteredData.filter((payment) => payment.mop === selectedMop)
-    : filteredData;
+    ? sourceFilteredData.filter((payment) => payment.mop === selectedMop)
+    : sourceFilteredData;
+
+  const sourceStats = sourceFilteredData.reduce(
+    (acc, payment) => {
+      const mop = payment.mop || 'N/A';
+      acc.totalPayments += 1;
+      acc.totalAmount += payment.amount;
+      if (!acc.mopStats[mop]) {
+        acc.mopStats[mop] = { count: 0, amount: 0 };
+      }
+      acc.mopStats[mop].count += 1;
+      acc.mopStats[mop].amount += payment.amount;
+      return acc;
+    },
+    { totalPayments: 0, totalAmount: 0, mopStats: {} },
+  );
 
   const exportData = displayData.map((p) => ({
     'Date & Time': formatDateTime(p.time_stamp),
@@ -252,7 +276,7 @@ const CollectionReportPage = () => {
     doc.text('Collection Report', 14, 16);
     doc.setFontSize(10);
     doc.text(
-      `Start Date: ${GetCustomDate(startDate) || '-'}    End Date: ${GetCustomDate(endDate) || '-'}    Payment Method: ${selectedMop || 'All'}`,
+      `Start Date: ${GetCustomDate(startDate) || '-'}    End Date: ${GetCustomDate(endDate) || '-'}    Type: ${selectedType}    Payment Method: ${selectedMop || 'All'}`,
       14,
       24,
     );
@@ -346,6 +370,19 @@ const CollectionReportPage = () => {
                   InputLabelProps={{ shrink: true }}
                   inputProps={{ max: todaysDate }}
                 />
+                <FormControl size="small" sx={{ minWidth: 140, mr: 1 }}>
+                  <InputLabel id="collection-type-label">Type</InputLabel>
+                  <Select
+                    labelId="collection-type-label"
+                    value={selectedType}
+                    label="Type"
+                    onChange={(event) => setSelectedType(event.target.value)}
+                  >
+                    <MenuItem value="All">All</MenuItem>
+                    <MenuItem value="Room">Room</MenuItem>
+                    <MenuItem value="Restaurant">Restaurant</MenuItem>
+                  </Select>
+                </FormControl>
                 <Button
                   variant="contained"
                   color="primary"
@@ -433,48 +470,56 @@ const CollectionReportPage = () => {
                       All
                     </Typography>
                     <Typography variant="body2">
-                      Payments: {stats.totalPayments || 0}
+                      Payments: {sourceStats.totalPayments || 0}
                     </Typography>
                     <Typography variant="body2">
-                      Amount: ₹{stats.totalAmount?.toFixed(2) || '0.00'}
+                      Amount: ₹{sourceStats.totalAmount?.toFixed(2) || '0.00'}
                     </Typography>
                   </Paper>
-                  {Object.entries(stats.mopStats || {}).map(([mop, data]) => (
-                    <Paper
-                      key={mop}
-                      onClick={() => handleMopFilter(mop)}
-                      sx={{
-                        p: 2,
-                        minWidth: 150,
-                        cursor: 'pointer',
-                        bgcolor:
-                          selectedMop === mop ? 'primary.light' : 'grey.50',
-                        border: '1px solid',
-                        borderColor:
-                          selectedMop === mop ? 'primary.main' : 'grey.300',
-                      }}
-                    >
-                      <Typography variant="subtitle2" fontWeight="bold">
-                        {mop}
-                      </Typography>
-                      <Typography variant="body2">
-                        Payments: {data.count}
-                      </Typography>
-                      <Typography variant="body2">
-                        Amount: ₹{data.amount.toFixed(2)}
-                      </Typography>
-                    </Paper>
-                  ))}
+                  {Object.entries(sourceStats.mopStats || {}).map(
+                    ([mop, data]) => (
+                      <Paper
+                        key={mop}
+                        onClick={() => handleMopFilter(mop)}
+                        sx={{
+                          p: 2,
+                          minWidth: 150,
+                          cursor: 'pointer',
+                          bgcolor:
+                            selectedMop === mop ? 'primary.light' : 'grey.50',
+                          border: '1px solid',
+                          borderColor:
+                            selectedMop === mop ? 'primary.main' : 'grey.300',
+                        }}
+                      >
+                        <Typography variant="subtitle2" fontWeight="bold">
+                          {mop}
+                        </Typography>
+                        <Typography variant="body2">
+                          Payments: {data.count}
+                        </Typography>
+                        <Typography variant="body2">
+                          Amount: ₹{data.amount.toFixed(2)}
+                        </Typography>
+                      </Paper>
+                    ),
+                  )}
                 </Box>
               </Box>
             )}
 
             {/* Data Table */}
-            {selectedMop && (
+            {(selectedMop || selectedType !== 'All') && (
               <Box mb={2}>
                 <Typography variant="subtitle2">
-                  Showing payments filtered by <strong>{selectedMop}</strong>.
-                  Click the same payment method again to clear the filter.
+                  Showing {selectedType === 'All' ? 'all' : selectedType}{' '}
+                  payments
+                  {selectedMop && (
+                    <>
+                      {' '}filtered by <strong>{selectedMop}</strong>
+                    </>
+                  )}
+                  .
                 </Typography>
               </Box>
             )}
@@ -553,8 +598,9 @@ const CollectionReportPage = () => {
               ref={componentRef}
               startDate={startDate}
               endDate={endDate}
-              stats={stats}
+              stats={displayStats}
               selectedMop={selectedMop}
+              selectedType={selectedType}
             />
           </Box>
         </>

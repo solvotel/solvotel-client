@@ -225,7 +225,7 @@ export default function RoomInvoicePage({ params }) {
             color="inherit"
             href="/front-office/room-invoice/"
           >
-            Room Invoices
+            Room Saless
           </Link>
           <Typography color="text.primary">{invoiceData.invoice_no}</Typography>
         </Breadcrumbs>

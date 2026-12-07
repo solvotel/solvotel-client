@@ -34,8 +34,11 @@ const formatDateTime = (value) => {
     .replace(',', '');
 };
 
+const formatPaymentMode = (transaction) =>
+  `${transaction.mop || 'N/A'}${transaction.remarks ? `: ${transaction.remarks}` : ''}`;
+
 const AccountSummaryPrint = React.forwardRef(
-  ({ filteredData, startDate, endDate, selectedMop }, ref) => {
+  ({ filteredData, startDate, endDate, selectedMop, hotelName }, ref) => {
     const totals = filteredData.reduce(
       (summary, transaction) => ({
         credit: summary.credit + (Number(transaction.credit) || 0),
@@ -81,7 +84,7 @@ const AccountSummaryPrint = React.forwardRef(
           </Box>
           <Box sx={{ textAlign: 'right', alignSelf: 'center' }}>
             <Typography variant="h6" fontWeight={800} color="#142f50">
-              SOLVOTEL
+              {hotelName || 'Hotel'}
             </Typography>
             <Typography variant="subtitle2" fontWeight={700} color="#526174">
               FINANCE &amp; ACCOUNTS
@@ -133,24 +136,24 @@ const AccountSummaryPrint = React.forwardRef(
             </TableHead>
             <TableBody>
               <TableRow>
-                <TableCell sx={bodyCellSx}>TOTAL CREDIT</TableCell>
+                <TableCell sx={bodyCellSx}>TOTAL DEBIT</TableCell>
                 <TableCell sx={bodyCellSx}>All non-expense entries in selected period</TableCell>
                 <TableCell align="right" sx={{ ...bodyCellSx, color: '#21804d', fontWeight: 700 }}>
-                  {formatAmount(totals.credit)}
+                  {formatAmount(totals.debit)}
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell sx={bodyCellSx}>TOTAL DEBIT</TableCell>
+                <TableCell sx={bodyCellSx}>TOTAL CREDIT</TableCell>
                 <TableCell sx={bodyCellSx}>Expenses recorded in selected period</TableCell>
                 <TableCell align="right" sx={{ ...bodyCellSx, color: '#b4232f', fontWeight: 700 }}>
-                  {formatAmount(totals.debit)}
+                  {formatAmount(totals.credit)}
                 </TableCell>
               </TableRow>
               <TableRow sx={{ backgroundColor: '#e2e8f0' }}>
                 <TableCell sx={{ ...bodyCellSx, fontWeight: 700 }}>AVAILABLE BALANCE</TableCell>
-                <TableCell sx={{ ...bodyCellSx, fontWeight: 700 }}>Total credit − total debit</TableCell>
+                <TableCell sx={{ ...bodyCellSx, fontWeight: 700 }}>Total debit − total credit</TableCell>
                 <TableCell align="right" sx={{ ...bodyCellSx, fontWeight: 700 }}>
-                  {formatAmount(totals.credit - totals.debit)}
+                  {formatAmount(totals.debit - totals.credit)}
                 </TableCell>
               </TableRow>
             </TableBody>
@@ -164,7 +167,7 @@ const AccountSummaryPrint = React.forwardRef(
           <Table size="small">
             <TableHead>
               <TableRow>
-                {['PAYMENT MODE', 'CREDIT (₹)', 'DEBIT (₹)', 'AVAILABLE BALANCE (₹)'].map(
+                {['PAYMENT MODE', 'DEBIT (₹)', 'CREDIT (₹)', 'AVAILABLE BALANCE (₹)'].map(
                   (label) => (
                     <TableCell key={label} align={label === 'PAYMENT MODE' ? 'left' : 'right'} sx={headerCellSx}>
                       {label}
@@ -178,26 +181,26 @@ const AccountSummaryPrint = React.forwardRef(
                 <TableRow key={mode}>
                   <TableCell sx={bodyCellSx}>{mode}</TableCell>
                   <TableCell align="right" sx={{ ...bodyCellSx, color: '#21804d' }}>
-                    {formatAmount(amounts.credit)}
-                  </TableCell>
-                  <TableCell align="right" sx={{ ...bodyCellSx, color: '#b4232f' }}>
                     {formatAmount(amounts.debit)}
                   </TableCell>
+                  <TableCell align="right" sx={{ ...bodyCellSx, color: '#b4232f' }}>
+                    {formatAmount(amounts.credit)}
+                  </TableCell>
                   <TableCell align="right" sx={bodyCellSx}>
-                    {formatAmount(amounts.credit - amounts.debit)}
+                    {formatAmount(amounts.debit - amounts.credit)}
                   </TableCell>
                 </TableRow>
               ))}
               <TableRow sx={{ backgroundColor: '#e2e8f0' }}>
                 <TableCell sx={{ ...bodyCellSx, fontWeight: 700 }}>TOTAL</TableCell>
                 <TableCell align="right" sx={{ ...bodyCellSx, color: '#21804d', fontWeight: 700 }}>
-                  {formatAmount(totals.credit)}
-                </TableCell>
-                <TableCell align="right" sx={{ ...bodyCellSx, color: '#b4232f', fontWeight: 700 }}>
                   {formatAmount(totals.debit)}
                 </TableCell>
+                <TableCell align="right" sx={{ ...bodyCellSx, color: '#b4232f', fontWeight: 700 }}>
+                  {formatAmount(totals.credit)}
+                </TableCell>
                 <TableCell align="right" sx={{ ...bodyCellSx, fontWeight: 700 }}>
-                  {formatAmount(totals.credit - totals.debit)}
+                  {formatAmount(totals.debit - totals.credit)}
                 </TableCell>
               </TableRow>
             </TableBody>
@@ -211,9 +214,9 @@ const AccountSummaryPrint = React.forwardRef(
           <Table size="small">
             <TableHead>
               <TableRow>
-                {['DATE / TIME', 'DESCRIPTION', 'MODE', 'CREDIT (₹)', 'DEBIT (₹)'].map(
+                {['DATE / TIME', 'DESCRIPTION', 'MODE / REMARKS', 'DEBIT (₹)', 'CREDIT (₹)'].map(
                   (label, index) => (
-                    <TableCell key={label} align={index > 1 ? 'right' : 'left'} sx={headerCellSx}>
+                    <TableCell key={label} align={index > 2 ? 'right' : 'left'} sx={headerCellSx}>
                       {label}
                     </TableCell>
                   ),
@@ -225,12 +228,12 @@ const AccountSummaryPrint = React.forwardRef(
                 <TableRow key={transaction.transactionId}>
                   <TableCell sx={bodyCellSx}>{formatDateTime(transaction.time_stamp)}</TableCell>
                   <TableCell sx={bodyCellSx}>{transaction.description}</TableCell>
-                  <TableCell sx={bodyCellSx}>{transaction.mop || 'N/A'}</TableCell>
+                  <TableCell sx={bodyCellSx}>{formatPaymentMode(transaction)}</TableCell>
                   <TableCell align="right" sx={{ ...bodyCellSx, color: '#21804d' }}>
-                    {transaction.credit ? formatAmount(transaction.credit) : '-'}
+                    {transaction.debit ? formatAmount(transaction.debit) : '-'}
                   </TableCell>
                   <TableCell align="right" sx={{ ...bodyCellSx, color: '#b4232f' }}>
-                    {transaction.debit ? formatAmount(transaction.debit) : '-'}
+                    {transaction.credit ? formatAmount(transaction.credit) : '-'}
                   </TableCell>
                 </TableRow>
               ))}
@@ -241,17 +244,17 @@ const AccountSummaryPrint = React.forwardRef(
         <Box sx={{ mt: 2, p: 1.5, borderLeft: '4px solid #142f50', backgroundColor: '#f8fafc' }}>
           <Typography fontWeight={700}>LEDGER KEY</Typography>
           <Typography>
-            <b>Credit</b> = room, restaurant, and income entries
+            <b>Debit</b> = room, restaurant, and income entries
           </Typography>
           <Typography>
-            <b>Debit</b> = expenses
+            <b>Credit</b> = expenses
           </Typography>
           <Typography>
-            <b>Available balance</b> = total credit − total debit
+            <b>Available balance</b> = total debit − total credit
           </Typography>
         </Box>
         <Typography variant="caption" mt={2} display="block">
-          SOLVOTEL ACCOUNTING &amp; FINANCE • CONFIDENTIAL
+          {hotelName || 'Hotel'} ACCOUNTING &amp; FINANCE • CONFIDENTIAL
         </Typography>
       </Box>
     );

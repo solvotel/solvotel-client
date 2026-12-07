@@ -64,7 +64,7 @@ export default function RestaurantInvoicePage({ params }) {
             Dashboard
           </Link>
           <Link underline="hover" color="inherit" href="/restaurant/invoices/">
-            Restaurant Invoices
+            Restaurant Sales
           </Link>
 
           <Typography color="text.primary">

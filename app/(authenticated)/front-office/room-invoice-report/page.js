@@ -108,12 +108,7 @@ const RoomInvoiceReportPage = () => {
 
         const searchMatches = !keyword
           ? true
-          : [
-              pur.invoice_no,
-              pur.customer_name,
-              pur.customer_gst,
-              pur.date,
-            ]
+          : [pur.invoice_no, pur.customer_name, pur.customer_gst, pur.date]
               .filter(Boolean)
               .some((field) => String(field).toLowerCase().includes(keyword));
 
@@ -168,7 +163,7 @@ const RoomInvoiceReportPage = () => {
       })}`;
 
     doc.setFontSize(16);
-    doc.text('Room Invoice Report', 14, 16);
+    doc.text('Room Sales report', 14, 16);
     doc.setFontSize(10);
     doc.text(
       `Start Date: ${GetCustomDate(startDate) || '-'}    End Date: ${GetCustomDate(endDate) || '-'}`,
@@ -253,7 +248,7 @@ const RoomInvoiceReportPage = () => {
           <Link underline="hover" color="inherit" href="/dashboard">
             Dashboard
           </Link>
-          <Typography color="text.primary">Room Invoice Report</Typography>
+          <Typography color="text.primary">Room Sales report</Typography>
         </Breadcrumbs>
       </Box>
       {!data ? (
@@ -419,9 +414,7 @@ const RoomInvoiceReportPage = () => {
                     return (
                       <TableRow key={row.documentId}>
                         <TableCell>{row.invoice_no}</TableCell>
-                        <TableCell>
-                          {GetCustomDate(row.date)}
-                        </TableCell>
+                        <TableCell>{GetCustomDate(row.date)}</TableCell>
                         <TableCell>
                           {GetCustomDate(row.checkin_date) || '-'}
                         </TableCell>

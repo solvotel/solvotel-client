@@ -1,7 +1,7 @@
 'use client';
 
 import { useAuth } from '@/context';
-import { GetDataList } from '@/utils/ApiFunctions';
+import { GetDataList, GetSingleData } from '@/utils/ApiFunctions';
 import { useRef, useState } from 'react';
 import {
   Box,
@@ -57,9 +57,17 @@ const formatDateTime = (value, timeZone = 'Asia/Kolkata') => {
     .replace(',', '');
 };
 
+const formatPaymentMode = (transaction) =>
+  `${transaction.mop || 'N/A'}${transaction.remarks ? `: ${transaction.remarks}` : ''}`;
+
 const AccountSummaryPage = () => {
   const { auth } = useAuth();
   const todaysDate = GetTodaysDate().dateString;
+  const hotel = GetSingleData({
+    auth,
+    endPoint: 'hotels',
+    id: auth?.user?.hotel_id,
+  });
 
   const roomBookings = GetDataList({ auth, endPoint: 'room-bookings' });
   const restaurantInvoices = GetDataList({
@@ -118,8 +126,8 @@ const AccountSummaryPage = () => {
         time_stamp: transactionDate.toISOString(),
         mop: mop || 'N/A',
         remarks: remarks || '',
-        credit: isExpense ? 0 : value,
-        debit: isExpense ? value : 0,
+        credit: isExpense ? value : 0,
+        debit: isExpense ? 0 : value,
       });
     };
 
@@ -234,7 +242,8 @@ const AccountSummaryPage = () => {
     },
     { credit: 0, debit: 0, paymentModes: {} },
   );
-  const availableBalance = stats.credit - stats.debit;
+  const availableBalance = stats.debit - stats.credit;
+  const hotelName = hotel?.hotel_name || 'Hotel';
 
   const mopOptions = [
     ...new Set([
@@ -248,9 +257,9 @@ const AccountSummaryPage = () => {
   const exportData = displayData.map((transaction) => ({
     'Date / Time': formatDateTime(transaction.time_stamp),
     Description: transaction.description,
-    'Payment Mode': transaction.mop,
-    'Credit (₹)': transaction.credit || '',
+    'Payment Mode / Remarks': formatPaymentMode(transaction),
     'Debit (₹)': transaction.debit || '',
+    'Credit (₹)': transaction.credit || '',
   }));
 
   const componentRef = useRef(null);
@@ -274,7 +283,9 @@ const AccountSummaryPage = () => {
     doc.text('ACCOUNT SUMMARY', 14, 16);
     doc.setFontSize(10);
     doc.text('LEDGER STATEMENT / PAYMENT ACTIVITY', 14, 23);
-    doc.text('SOLVOTEL  |  FINANCE & ACCOUNTS', 283, 18, { align: 'right' });
+    doc.text(`${hotelName}  |  FINANCE & ACCOUNTS`, 283, 18, {
+      align: 'right',
+    });
 
     autoTable(doc, {
       startY: 29,
@@ -297,18 +308,18 @@ const AccountSummaryPage = () => {
       head: [['METRIC', 'DETAILS', 'AMOUNT (₹)']],
       body: [
         [
-          'TOTAL CREDIT',
-          'Room, restaurant, and income entries',
-          formatAmount(stats.credit),
-        ],
-        [
           'TOTAL DEBIT',
-          'Expenses recorded in selected period',
+          'Room, restaurant, and income entries',
           formatAmount(stats.debit),
         ],
         [
+          'TOTAL CREDIT',
+          'Expenses recorded in selected period',
+          formatAmount(stats.credit),
+        ],
+        [
           'AVAILABLE BALANCE',
-          'Total credit − total debit',
+          'Total debit − total credit',
           formatAmount(availableBalance),
         ],
       ],
@@ -336,22 +347,22 @@ const AccountSummaryPage = () => {
     const paymentModeRows = Object.entries(stats.paymentModes).map(
       ([mode, amounts]) => [
         mode,
-        formatAmount(amounts.credit),
         formatAmount(amounts.debit),
-        formatAmount(amounts.credit - amounts.debit),
+        formatAmount(amounts.credit),
+        formatAmount(amounts.debit - amounts.credit),
       ],
     );
     paymentModeRows.push([
       'TOTAL',
-      formatAmount(stats.credit),
       formatAmount(stats.debit),
+      formatAmount(stats.credit),
       formatAmount(availableBalance),
     ]);
 
     autoTable(doc, {
       startY,
       head: [
-        ['PAYMENT MODE', 'CREDIT (₹)', 'DEBIT (₹)', 'AVAILABLE BALANCE (₹)'],
+        ['PAYMENT MODE', 'DEBIT (₹)', 'CREDIT (₹)', 'AVAILABLE BALANCE (₹)'],
       ],
       body: paymentModeRows,
       headStyles: { fillColor: [20, 47, 80] },
@@ -369,13 +380,21 @@ const AccountSummaryPage = () => {
     startY = doc.lastAutoTable.finalY + 7;
     autoTable(doc, {
       startY,
-      head: [['DATE / TIME', 'DESCRIPTION', 'MODE', 'CREDIT (₹)', 'DEBIT (₹)']],
+      head: [
+        [
+          'DATE / TIME',
+          'DESCRIPTION',
+          'MODE / REMARKS',
+          'DEBIT (₹)',
+          'CREDIT (₹)',
+        ],
+      ],
       body: displayData.map((transaction) => [
         formatDateTime(transaction.time_stamp),
         transaction.description,
-        transaction.mop || 'N/A',
-        transaction.credit ? formatAmount(transaction.credit) : '-',
+        formatPaymentMode(transaction),
         transaction.debit ? formatAmount(transaction.debit) : '-',
+        transaction.credit ? formatAmount(transaction.credit) : '-',
       ]),
       headStyles: { fillColor: [20, 47, 80] },
       styles: { fontSize: 8, cellPadding: 2, overflow: 'linebreak' },
@@ -434,7 +453,8 @@ const AccountSummaryPage = () => {
     !roomInvoices ||
     !incomes ||
     !expenses ||
-    !paymentMethods
+    !paymentMethods ||
+    !hotel
   ) {
     return <Loader />;
   }
@@ -478,7 +498,7 @@ const AccountSummaryPage = () => {
           </Box>
           <Box sx={{ textAlign: 'right' }}>
             <Typography variant="h6" fontWeight={800} color="#142f50">
-              SOLVOTEL
+              {hotelName}
             </Typography>
             <Typography
               variant="subtitle2"
@@ -614,23 +634,23 @@ const AccountSummaryPage = () => {
             </TableHead>
             <TableBody>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700 }}>TOTAL CREDIT</TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>TOTAL DEBIT</TableCell>
                 <TableCell>Room, restaurant, and income entries</TableCell>
                 <TableCell
                   align="right"
                   sx={{ color: '#21804d', fontWeight: 700 }}
                 >
-                  {formatAmount(stats.credit)}
+                  {formatAmount(stats.debit)}
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700 }}>TOTAL DEBIT</TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>TOTAL CREDIT</TableCell>
                 <TableCell>Expenses recorded in selected period</TableCell>
                 <TableCell
                   align="right"
                   sx={{ color: '#b4232f', fontWeight: 700 }}
                 >
-                  {formatAmount(stats.debit)}
+                  {formatAmount(stats.credit)}
                 </TableCell>
               </TableRow>
               <TableRow sx={{ backgroundColor: '#e2e8f0' }}>
@@ -638,7 +658,7 @@ const AccountSummaryPage = () => {
                   AVAILABLE BALANCE
                 </TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>
-                  Total credit − total debit
+                  Total debit − total credit
                 </TableCell>
                 <TableCell align="right" sx={{ fontWeight: 700 }}>
                   {formatAmount(availableBalance)}
@@ -657,8 +677,8 @@ const AccountSummaryPage = () => {
               <TableRow>
                 {[
                   'PAYMENT MODE',
-                  'CREDIT (₹)',
                   'DEBIT (₹)',
+                  'CREDIT (₹)',
                   'AVAILABLE BALANCE (₹)',
                 ].map((label, index) => (
                   <TableCell
@@ -676,13 +696,13 @@ const AccountSummaryPage = () => {
                 <TableRow key={mode}>
                   <TableCell>{mode}</TableCell>
                   <TableCell align="right" sx={{ color: '#21804d' }}>
-                    {formatAmount(amounts.credit)}
-                  </TableCell>
-                  <TableCell align="right" sx={{ color: '#b4232f' }}>
                     {formatAmount(amounts.debit)}
                   </TableCell>
+                  <TableCell align="right" sx={{ color: '#b4232f' }}>
+                    {formatAmount(amounts.credit)}
+                  </TableCell>
                   <TableCell align="right">
-                    {formatAmount(amounts.credit - amounts.debit)}
+                    {formatAmount(amounts.debit - amounts.credit)}
                   </TableCell>
                 </TableRow>
               ))}
@@ -692,13 +712,13 @@ const AccountSummaryPage = () => {
                   align="right"
                   sx={{ color: '#21804d', fontWeight: 700 }}
                 >
-                  {formatAmount(stats.credit)}
+                  {formatAmount(stats.debit)}
                 </TableCell>
                 <TableCell
                   align="right"
                   sx={{ color: '#b4232f', fontWeight: 700 }}
                 >
-                  {formatAmount(stats.debit)}
+                  {formatAmount(stats.credit)}
                 </TableCell>
                 <TableCell align="right" sx={{ fontWeight: 700 }}>
                   {formatAmount(availableBalance)}
@@ -718,9 +738,9 @@ const AccountSummaryPage = () => {
                 {[
                   'DATE / TIME',
                   'DESCRIPTION',
-                  'MODE',
-                  'CREDIT (₹)',
+                  'MODE / REMARKS',
                   'DEBIT (₹)',
+                  'CREDIT (₹)',
                 ].map((label, index) => (
                   <TableCell
                     key={label}
@@ -749,21 +769,21 @@ const AccountSummaryPage = () => {
                         transaction.description
                       )}
                     </TableCell>
-                    <TableCell>{transaction.mop || 'N/A'}</TableCell>
+                    <TableCell>{formatPaymentMode(transaction)}</TableCell>
                     <TableCell
                       align="right"
                       sx={{ color: '#21804d', fontWeight: 600 }}
                     >
-                      {transaction.credit
-                        ? formatAmount(transaction.credit)
+                      {transaction.debit
+                        ? formatAmount(transaction.debit)
                         : '-'}
                     </TableCell>
                     <TableCell
                       align="right"
                       sx={{ color: '#b4232f', fontWeight: 600 }}
                     >
-                      {transaction.debit
-                        ? formatAmount(transaction.debit)
+                      {transaction.credit
+                        ? formatAmount(transaction.credit)
                         : '-'}
                     </TableCell>
                   </TableRow>
@@ -791,13 +811,13 @@ const AccountSummaryPage = () => {
         >
           <Typography fontWeight={700}>LEDGER KEY</Typography>
           <Typography>
-            <strong>Credit</strong> = room, restaurant, and income entries
+            <strong>Debit</strong> = room, restaurant, and income entries
           </Typography>
           <Typography>
-            <strong>Debit</strong> = expenses
+            <strong>Credit</strong> = expenses
           </Typography>
           <Typography>
-            <strong>Available balance</strong> = total credit − total debit
+            <strong>Available balance</strong> = total debit − total credit
           </Typography>
         </Box>
       </Box>
@@ -809,6 +829,7 @@ const AccountSummaryPage = () => {
           startDate={startDate}
           endDate={endDate}
           selectedMop={selectedMop}
+          hotelName={hotelName}
         />
       </Box>
     </>

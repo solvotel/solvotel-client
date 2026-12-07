@@ -507,7 +507,7 @@ const RestaurantInvoiceListPage = () => {
           <Link underline="hover" color="inherit" href="/dashboard">
             Dashboard
           </Link>
-          <Typography color="text.primary">Restaurant Invoices</Typography>
+          <Typography color="text.primary">Restaurant Sales</Typography>
         </Breadcrumbs>
       </Box>
       {!data || !menuItems || !paymentMethods | !profileData ? (
@@ -634,12 +634,7 @@ const RestaurantInvoiceListPage = () => {
               </TableBody>
             </Table>
             <TablePagination
-              rowsPerPageOptions={[
-                5,
-                10,
-                25,
-                { label: 'All', value: -1 },
-              ]}
+              rowsPerPageOptions={[5, 10, 25, { label: 'All', value: -1 }]}
               component="div"
               count={filteredData.length}
               rowsPerPage={rowsPerPage}

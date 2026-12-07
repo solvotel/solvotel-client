@@ -130,8 +130,8 @@ const TableOrderPrint = React.forwardRef((props, ref) => {
 
       <div style={{ textAlign: 'right' }}>
         <p>Subtotal (Rate): ₹{totalAmount?.toFixed(2)}</p>
-        <p>SGST (2.5%): ₹{(tax / 2)?.toFixed(2)}</p>
-        <p>CGST (2.5%): ₹{(tax / 2)?.toFixed(2)}</p>
+        <p>SGST: ₹{(tax / 2)?.toFixed(2)}</p>
+        <p>CGST: ₹{(tax / 2)?.toFixed(2)}</p>
         <p style={{ fontWeight: 'bold' }}>Total: ₹{payable?.toFixed(2)}</p>
       </div>
     </div>

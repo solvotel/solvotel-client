@@ -32,7 +32,14 @@ const CustomTableContainer = styled(TableContainer)``;
 
 // forwardRef is required for react-to-print
 const CollectionReportPrint = React.forwardRef((props, ref) => {
-  const { filteredData, startDate, endDate, stats, selectedMop } = props;
+  const {
+    filteredData,
+    startDate,
+    endDate,
+    stats,
+    selectedMop,
+    selectedType,
+  } = props;
 
   const formatDateTime = (value, timeZone = 'Asia/Kolkata') => {
     if (!value) return '';
@@ -106,6 +113,9 @@ const CollectionReportPrint = React.forwardRef((props, ref) => {
           <span style={{ fontWeight: 600 }}>{GetCustomDate(endDate)}</span>
         </Typography>
       </Box>
+      <Typography mb={1}>
+        Type: <span style={{ fontWeight: 600 }}>{selectedType || 'All'}</span>
+      </Typography>
 
       {/* Summary */}
       <Box sx={{ mb: 2, p: 2, border: '1px solid black', borderRadius: 1 }}>

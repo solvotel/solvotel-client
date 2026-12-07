@@ -57,12 +57,16 @@ import {
   RotateCcwIcon,
   BookOpenText,
   FileChartColumn,
+  BanknoteArrowDown,
+  ReceiptIndianRupee,
+  BanknoteArrowUp,
+  CreditCardIcon,
 } from 'lucide-react';
 import TableRestaurantOutlinedIcon from '@mui/icons-material/TableRestaurantOutlined';
 import TableBarOutlinedIcon from '@mui/icons-material/TableBarOutlined';
 import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import { Settings, Summarize } from '@mui/icons-material';
+import { CreditCardOff, Settings, Summarize } from '@mui/icons-material';
 
 const HotelNav = ({ auth, logout }) => {
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -236,7 +240,7 @@ const HotelNav = ({ auth, logout }) => {
                       {
                         href: '/front-office/room-invoice',
                         icon: <ClipboardList size={16} />,
-                        label: 'Room Invoice',
+                        label: 'Room Sales',
                       },
                       {
                         href: '/front-office/checkout-report',
@@ -328,7 +332,7 @@ const HotelNav = ({ auth, logout }) => {
                       {
                         href: '/restaurant/invoices',
                         icon: <Receipt size={16} />,
-                        label: 'Invoice',
+                        label: 'Restaurant Sales',
                       },
                       {
                         href: '/restaurant/order-history',
@@ -421,29 +425,14 @@ const HotelNav = ({ auth, logout }) => {
                   <DropdownMenu
                     items={[
                       {
-                        href: '/expenses',
-                        icon: <ClipboardList size={16} />,
-                        label: 'Manage Expenses',
-                      },
-                      {
                         href: '/incomes',
-                        icon: <Banknote size={16} />,
+                        icon: <BanknoteArrowUp size={16} />,
                         label: 'Manage Income',
                       },
-                      // {
-                      //   href: '/inventory/stock-report',
-                      //   icon: <ShoppingCart size={16} />,
-                      //   label: 'Stock Report',
-                      // },
                       {
-                        href: '/restaurant/invoice-report',
-                        icon: <Utensils size={16} />,
-                        label: 'Restaurant Invoice Report',
-                      },
-                      {
-                        href: '/front-office/room-invoice-report',
-                        icon: <ClipboardList size={16} />,
-                        label: 'Room Invoice Report',
+                        href: '/expenses',
+                        icon: <BanknoteArrowDown size={16} />,
+                        label: 'Manage Expenses',
                       },
                       {
                         href: '/income-expense-report',
@@ -451,19 +440,30 @@ const HotelNav = ({ auth, logout }) => {
                         label: 'Income Expense Report',
                       },
                       {
-                        href: '/due-report',
-                        icon: <Banknote size={16} />,
-                        label: 'Due Report',
-                      },
-                      {
                         href: '/collection-report',
-                        icon: <Calculator size={16} />,
+                        icon: <ReceiptIndianRupee size={16} />,
                         label: 'Collection Report',
                       },
                       {
                         href: '/account-summary',
                         icon: <FileChartColumn size={16} />,
                         label: 'Account Summary',
+                      },
+                      {
+                        href: '/due-report',
+                        icon: <CreditCardIcon size={16} />,
+                        label: 'Due Report',
+                      },
+                      {
+                        href: '/front-office/room-invoice-report',
+                        icon: <ClipboardList size={16} />,
+                        label: 'Room Sales Report',
+                      },
+
+                      {
+                        href: '/restaurant/invoice-report',
+                        icon: <Utensils size={16} />,
+                        label: 'Restaurant Sales report',
                       },
                     ]}
                   />
@@ -719,7 +719,7 @@ const HotelNav = ({ auth, logout }) => {
                       <ListItemIcon>
                         <ClipboardList size={16} />
                       </ListItemIcon>
-                      <ListItemText primary="Room Invoice" />
+                      <ListItemText primary="Room Sales" />
                     </ListItemButton>
                   </ListItem>
                   <ListItem disablePadding>
@@ -863,7 +863,7 @@ const HotelNav = ({ auth, logout }) => {
                       <ListItemIcon>
                         <Receipt size={16} />
                       </ListItemIcon>
-                      <ListItemText primary="Invoice" />
+                      <ListItemText primary="Restaurant Sales" />
                     </ListItemButton>
                   </ListItem>
                   <ListItem disablePadding>
@@ -1008,18 +1008,7 @@ const HotelNav = ({ auth, logout }) => {
               </AccordionSummary>
               <AccordionDetails sx={{ p: 0 }}>
                 <List sx={{ width: '100%' }}>
-                  <ListItem disablePadding>
-                    <ListItemButton
-                      component={Link}
-                      href="/expenses"
-                      onClick={toggleDrawer(false)}
-                    >
-                      <ListItemIcon>
-                        <ClipboardList size={16} />
-                      </ListItemIcon>
-                      <ListItemText primary="Manage Expenses" />
-                    </ListItemButton>
-                  </ListItem>
+                  {' '}
                   <ListItem disablePadding>
                     <ListItemButton
                       component={Link}
@@ -1027,11 +1016,59 @@ const HotelNav = ({ auth, logout }) => {
                       onClick={toggleDrawer(false)}
                     >
                       <ListItemIcon>
-                        <Banknote size={16} />
+                        <BanknoteArrowUp size={16} />
                       </ListItemIcon>
                       <ListItemText primary="Manage Income" />
                     </ListItemButton>
+                  </ListItem>{' '}
+                  <ListItem disablePadding>
+                    <ListItemButton
+                      component={Link}
+                      href="/expenses"
+                      onClick={toggleDrawer(false)}
+                    >
+                      <ListItemIcon>
+                        <BanknoteArrowDown size={16} />
+                      </ListItemIcon>
+                      <ListItemText primary="Manage Expenses" />
+                    </ListItemButton>
                   </ListItem>
+                  <ListItem disablePadding>
+                    <ListItemButton
+                      component={Link}
+                      href="/income-expense-report"
+                      onClick={toggleDrawer(false)}
+                    >
+                      <ListItemIcon>
+                        <ClipboardList size={16} />
+                      </ListItemIcon>
+                      <ListItemText primary="Income Expense Report" />
+                    </ListItemButton>
+                  </ListItem>{' '}
+                  <ListItem disablePadding>
+                    <ListItemButton
+                      component={Link}
+                      href="/collection-report"
+                      onClick={toggleDrawer(false)}
+                    >
+                      <ListItemIcon>
+                        <ReceiptIndianRupee size={16} />
+                      </ListItemIcon>
+                      <ListItemText primary="Collection Report" />
+                    </ListItemButton>
+                  </ListItem>
+                  <ListItem disablePadding>
+                    <ListItemButton
+                      component={Link}
+                      href="/account-summary"
+                      onClick={toggleDrawer(false)}
+                    >
+                      <ListItemIcon>
+                        <FileChartColumn size={16} />
+                      </ListItemIcon>
+                      <ListItemText primary="Account Summary" />
+                    </ListItemButton>
+                  </ListItem>{' '}
                   {/* <ListItem disablePadding>
                     <ListItemButton
                       component={Link}
@@ -1047,13 +1084,13 @@ const HotelNav = ({ auth, logout }) => {
                   <ListItem disablePadding>
                     <ListItemButton
                       component={Link}
-                      href="/restaurant/invoice-report"
+                      href="/due-report"
                       onClick={toggleDrawer(false)}
                     >
                       <ListItemIcon>
-                        <Utensils size={16} />
+                        <CreditCardIcon size={16} />
                       </ListItemIcon>
-                      <ListItemText primary="Restaurant Invoice Report" />
+                      <ListItemText primary="Due Report" />
                     </ListItemButton>
                   </ListItem>
                   <ListItem disablePadding>
@@ -1065,55 +1102,19 @@ const HotelNav = ({ auth, logout }) => {
                       <ListItemIcon>
                         <ClipboardList size={16} />
                       </ListItemIcon>
-                      <ListItemText primary="Room Invoice Report" />
+                      <ListItemText primary="Room Sales Report" />
                     </ListItemButton>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemButton
                       component={Link}
-                      href="/income-expense-report"
+                      href="/restaurant/invoice-report"
                       onClick={toggleDrawer(false)}
                     >
                       <ListItemIcon>
-                        <ClipboardList size={16} />
+                        <Utensils size={16} />
                       </ListItemIcon>
-                      <ListItemText primary="Income Expense Report" />
-                    </ListItemButton>
-                  </ListItem>
-                  <ListItem disablePadding>
-                    <ListItemButton
-                      component={Link}
-                      href="/due-report"
-                      onClick={toggleDrawer(false)}
-                    >
-                      <ListItemIcon>
-                        <Banknote size={16} />
-                      </ListItemIcon>
-                      <ListItemText primary="Due Report" />
-                    </ListItemButton>
-                  </ListItem>
-                  <ListItem disablePadding>
-                    <ListItemButton
-                      component={Link}
-                      href="/collection-report"
-                      onClick={toggleDrawer(false)}
-                    >
-                      <ListItemIcon>
-                        <Calculator size={16} />
-                      </ListItemIcon>
-                      <ListItemText primary="Collection Report" />
-                    </ListItemButton>
-                  </ListItem>
-                  <ListItem disablePadding>
-                    <ListItemButton
-                      component={Link}
-                      href="/account-summary"
-                      onClick={toggleDrawer(false)}
-                    >
-                      <ListItemIcon>
-                        <FileChartColumn size={16} />
-                      </ListItemIcon>
-                      <ListItemText primary="Account Summary" />
+                      <ListItemText primary="Restaurant Sales report" />
                     </ListItemButton>
                   </ListItem>
                 </List>
