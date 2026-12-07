@@ -17,7 +17,9 @@ import {
   MeetingRoomRounded,
   CloseRounded,
   DoneAllRounded,
+  WarningAmberRounded,
 } from '@mui/icons-material';
+import NextLink from 'next/link';
 
 const CheckinDialog = ({
   open,
@@ -25,10 +27,20 @@ const CheckinDialog = ({
   rooms,
   selectedRoomKeys,
   setSelectedRoomKeys,
+  conflictingBookingsByRoom = {},
   saving,
   handleSave,
 }) => {
+  const selectableRooms = rooms.filter(
+    (room) => !conflictingBookingsByRoom[room.key]?.length,
+  );
+  const selectedRoomCount = selectableRooms.filter((room) =>
+    selectedRoomKeys.includes(room.key),
+  ).length;
+
   const toggleRoom = (roomKey) => {
+    if (conflictingBookingsByRoom[roomKey]?.length) return;
+
     setSelectedRoomKeys((selected) =>
       selected.includes(roomKey)
         ? selected.filter((key) => key !== roomKey)
@@ -37,7 +49,7 @@ const CheckinDialog = ({
   };
 
   const selectAllRooms = () => {
-    setSelectedRoomKeys(rooms.map((room) => room.key));
+    setSelectedRoomKeys(selectableRooms.map((room) => room.key));
   };
 
   const clearAllRooms = () => {
@@ -45,7 +57,7 @@ const CheckinDialog = ({
   };
 
   const allSelected =
-    rooms.length > 0 && selectedRoomKeys.length === rooms.length;
+    selectableRooms.length > 0 && selectedRoomCount === selectableRooms.length;
 
   return (
     <Dialog
@@ -164,15 +176,14 @@ const CheckinDialog = ({
           {rooms.length > 0 && (
             <Chip
               icon={<CheckCircleRounded sx={{ fontSize: 18 }} />}
-              label={`${selectedRoomKeys.length} of ${rooms.length} selected`}
+              label={`${selectedRoomCount} of ${selectableRooms.length} available selected`}
               sx={{
                 fontWeight: 700,
                 borderRadius: 2,
-                backgroundColor:
-                  selectedRoomKeys.length > 0 ? '#e6fcf5' : '#f1f3f5',
-                color: selectedRoomKeys.length > 0 ? '#087f5b' : '#495057',
+                backgroundColor: selectedRoomCount > 0 ? '#e6fcf5' : '#f1f3f5',
+                color: selectedRoomCount > 0 ? '#087f5b' : '#495057',
                 '& .MuiChip-icon': {
-                  color: selectedRoomKeys.length > 0 ? '#099268' : '#868e96',
+                  color: selectedRoomCount > 0 ? '#099268' : '#868e96',
                 },
               }}
             />
@@ -180,7 +191,7 @@ const CheckinDialog = ({
         </Stack>
 
         {/* Select all / clear */}
-        {rooms.length > 0 && (
+        {selectableRooms.length > 0 && (
           <Stack
             direction="row"
             justifyContent="flex-end"
@@ -226,61 +237,94 @@ const CheckinDialog = ({
             }}
           >
             {rooms.map((room) => {
-              const selected = selectedRoomKeys.includes(room.key);
+              const roomConflicts = conflictingBookingsByRoom[room.key] || [];
+              const linkedConflict = roomConflicts.find(
+                (conflict) => conflict.documentId,
+              );
+              const conflictHref = linkedConflict
+                ? `/front-office/room-booking/${linkedConflict.documentId}`
+                : undefined;
+              const roomDisabled = saving || roomConflicts.length > 0;
+              const selected =
+                !roomDisabled && selectedRoomKeys.includes(room.key);
 
               return (
                 <Box
                   key={room.key}
-                  onClick={() => !saving && toggleRoom(room.key)}
+                  component={conflictHref ? NextLink : 'div'}
+                  href={conflictHref}
+                  aria-label={
+                    linkedConflict
+                      ? `Room ${room.room} is unavailable. Open booking ${linkedConflict.booking_id || ''}`
+                      : undefined
+                  }
+                  onClick={() => !roomDisabled && toggleRoom(room.key)}
                   sx={{
                     position: 'relative',
-                    cursor: saving ? 'default' : 'pointer',
+                    cursor:
+                      conflictHref || !roomDisabled ? 'pointer' : 'not-allowed',
                     display: 'flex',
-                    alignItems: 'center',
+                    alignItems: roomConflicts.length ? 'flex-start' : 'center',
                     gap: 1.5,
                     p: 1.5,
                     borderRadius: 2.5,
                     border: '1px solid',
-                    borderColor: selected ? '#20c997' : '#e9ecef',
-                    backgroundColor: selected ? '#e6fcf5' : '#fff',
+                    color: 'inherit',
+                    textDecoration: 'none',
+                    borderColor: roomConflicts.length
+                      ? '#ffc078'
+                      : selected
+                        ? '#20c997'
+                        : '#e9ecef',
+                    backgroundColor: roomConflicts.length
+                      ? '#fff9db'
+                      : selected
+                        ? '#e6fcf5'
+                        : '#fff',
                     transition: 'all 0.2s ease',
                     boxShadow: selected
                       ? '0 5px 18px rgba(32,201,151,0.12)'
                       : '0 2px 8px rgba(0,0,0,0.035)',
                     '&:hover': {
-                      borderColor: '#20c997',
-                      transform: saving ? 'none' : 'translateY(-1px)',
+                      borderColor: roomConflicts.length ? '#ffa94d' : '#20c997',
+                      transform: roomDisabled ? 'none' : 'translateY(-1px)',
                       boxShadow: '0 6px 20px rgba(0,0,0,0.07)',
                     },
                   }}
                 >
-                  <Checkbox
-                    checked={selected}
-                    onChange={() => toggleRoom(room.key)}
-                    disabled={saving}
-                    onClick={(event) => event.stopPropagation()}
-                    icon={
-                      <Box
-                        sx={{
-                          width: 22,
-                          height: 22,
-                          borderRadius: 1.5,
-                          border: '2px solid #ced4da',
-                        }}
-                      />
-                    }
-                    checkedIcon={
-                      <CheckCircleRounded
-                        sx={{
-                          fontSize: 25,
-                          color: '#099268',
-                        }}
-                      />
-                    }
-                    sx={{
-                      p: 0,
-                    }}
-                  />
+                  {roomConflicts.length ? (
+                    <WarningAmberRounded
+                      sx={{ color: '#e67700', fontSize: 25 }}
+                    />
+                  ) : (
+                    <Checkbox
+                      checked={selected}
+                      onChange={() => toggleRoom(room.key)}
+                      disabled={roomDisabled}
+                      onClick={(event) => event.stopPropagation()}
+                      icon={
+                        <Box
+                          sx={{
+                            width: 22,
+                            height: 22,
+                            borderRadius: 1.5,
+                            border: '2px solid #ced4da',
+                          }}
+                        />
+                      }
+                      checkedIcon={
+                        <CheckCircleRounded
+                          sx={{
+                            fontSize: 25,
+                            color: '#099268',
+                          }}
+                        />
+                      }
+                      sx={{
+                        p: 0,
+                      }}
+                    />
+                  )}
 
                   <Box
                     sx={{
@@ -291,8 +335,16 @@ const CheckinDialog = ({
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: selected ? '#c3fae8' : '#f1f3f5',
-                      color: selected ? '#087f5b' : '#495057',
+                      backgroundColor: selected
+                        ? '#c3fae8'
+                        : roomConflicts.length
+                          ? '#ffec99'
+                          : '#f1f3f5',
+                      color: selected
+                        ? '#087f5b'
+                        : roomConflicts.length
+                          ? '#e67700'
+                          : '#495057',
                     }}
                   >
                     <MeetingRoomRounded fontSize="small" />
@@ -307,9 +359,31 @@ const CheckinDialog = ({
                       Room {room.room}
                     </Typography>
 
-                    <Typography variant="caption" color="text.secondary">
-                      {selected ? 'Ready for check-in' : 'Not selected'}
-                    </Typography>
+                    {roomConflicts.length ? (
+                      <Box sx={{ mt: 0.5 }}>
+                        <Typography
+                          variant="caption"
+                          component="div"
+                          sx={{ color: '#c92a2a', fontWeight: 700 }}
+                        >
+                          Active check-in conflict
+                        </Typography>
+                        {roomConflicts.map((conflict) => (
+                          <Typography
+                            key={conflict.documentId || conflict.booking_id}
+                            variant="caption"
+                            component="div"
+                            sx={{ color: '#7048e8', lineHeight: 1.4 }}
+                          >
+                            {conflict.booking_id || 'another booking'}.
+                          </Typography>
+                        ))}
+                      </Box>
+                    ) : (
+                      <Typography variant="caption" color="text.secondary">
+                        {selected ? 'Ready for check-in' : 'Not selected'}
+                      </Typography>
+                    )}
                   </Box>
 
                   {selected && (
@@ -354,7 +428,7 @@ const CheckinDialog = ({
         )}
 
         {/* Selection summary */}
-        {selectedRoomKeys.length > 0 && (
+        {selectedRoomCount > 0 && (
           <Box
             sx={{
               mt: 2.5,
@@ -374,8 +448,8 @@ const CheckinDialog = ({
 
               <Box>
                 <Typography variant="body2" fontWeight={800} color="#087f5b">
-                  {selectedRoomKeys.length}{' '}
-                  {selectedRoomKeys.length === 1 ? 'room' : 'rooms'} ready for
+                  {selectedRoomCount}{' '}
+                  {selectedRoomCount === 1 ? 'room' : 'rooms'} ready for
                   check-in
                 </Typography>
 
@@ -417,7 +491,7 @@ const CheckinDialog = ({
           onClick={handleSave}
           variant="contained"
           color="success"
-          disabled={!selectedRoomKeys.length || saving}
+          disabled={!selectedRoomCount || saving}
           startIcon={saving ? null : <CheckCircleRounded />}
           sx={{
             px: 3,

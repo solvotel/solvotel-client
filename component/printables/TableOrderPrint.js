@@ -75,9 +75,9 @@ const TableOrderPrint = React.forwardRef((props, ref) => {
       </div>
       <Divider sx={{ my: 1 }} />
       <p>
-        {roomNo
-          ? `Room No: ${roomNo}`
-          : `Table No: ${tableNo || 'N/A'}`}
+        {orderData?.temp_room_no
+          ? `Room No: ${orderData?.temp_room_no?.split('|')[1]}`
+          : `Table No: ${orderData?.table?.table_no || 'N/A'}`}
         {' | '}
         Bill: {orderData?.order_id}
       </p>

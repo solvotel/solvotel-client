@@ -145,7 +145,7 @@ const ViewTableOrder = ({
                       variant="caption"
                       sx={{ opacity: 0.8, fontSize: '0.7rem' }}
                     >
-                      {selectedRow?.room_no ? 'Room No.' : 'Table No.'}
+                      {selectedRow?.temp_room_no ? 'Room No.' : 'Table No.'}
                     </Typography>
                     <Typography
                       variant="body1"
@@ -153,7 +153,11 @@ const ViewTableOrder = ({
                       lineHeight={1.2}
                       sx={{ fontSize: '0.9rem' }}
                     >
-                      {selectedRow?.table?.table_no || 'N/A'}
+                      {selectedRow?.temp_room_no ? (
+                        <> {selectedRow?.temp_room_no?.split('|')[1]}</>
+                      ) : (
+                        <>{selectedRow?.table?.table_no}</>
+                      )}
                     </Typography>
                   </Box>
                 </Box>

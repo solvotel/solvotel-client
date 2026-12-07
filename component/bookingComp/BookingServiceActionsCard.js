@@ -44,7 +44,6 @@ import { GetTodaysDate, toDateKey } from '@/utils/DateFetcher';
 import generateHousekeepingTokens from '@/utils/generateHousekeepingTokens';
 import CheckoutDialog from './CheckoutDialog';
 import CheckinDialog from './CheckinDialog';
-import BookingConflictDialog from './BookingConflictDialog';
 
 export default function BookingServiceActionsCard({
   booking,
@@ -71,8 +70,6 @@ export default function BookingServiceActionsCard({
     [],
   );
   const [checkoutSaving, setCheckoutSaving] = useState(false);
-  const [conflictDialogOpen, setConflictDialogOpen] = useState(false);
-  const [conflictingBookings, setConflictingBookings] = useState([]);
   const today = GetTodaysDate().dateString;
   const checkinCandidates = useMemo(
     () =>
@@ -82,7 +79,7 @@ export default function BookingServiceActionsCard({
             token.id ||
               `${index}-${token.room}-${token.in_date}-${token.out_date}`,
           ),
-          room: token.room,
+          room: token.room_no || token.room,
           in_date: token.in_date,
           out_date: token.out_date,
           checked_in: token.checked_in,
@@ -194,14 +191,22 @@ export default function BookingServiceActionsCard({
   const handleCheckin = async () => {
     if (!selectedCheckinTokenKeys.length) return;
 
-    const selectedKeys = new Set(selectedCheckinTokenKeys);
-    const conflicts = findConflictingBookings(selectedKeys);
-    if (conflicts.length > 0) {
-      setCheckinDialogOpen(false);
+    const requestedKeys = new Set(selectedCheckinTokenKeys);
+    const selectedRoomConflicts = findConflictingBookings(
+      checkinCandidates.filter((room) => requestedKeys.has(room.key)),
+    );
+    const conflictingKeys = new Set(Object.keys(selectedRoomConflicts));
+    const selectedKeys = new Set(
+      [...requestedKeys].filter((key) => !conflictingKeys.has(key)),
+    );
+
+    if (!selectedKeys.size) {
       setSelectedCheckinTokenKeys([]);
-      setConflictingBookings(conflicts);
-      setConflictDialogOpen(true);
+      ErrorToast('All selected rooms have active booking conflicts.');
       return;
+    }
+    if (selectedKeys.size !== requestedKeys.size) {
+      setSelectedCheckinTokenKeys([...selectedKeys]);
     }
 
     const roomTokens = (booking?.room_tokens || []).map((token, index) => {
@@ -279,66 +284,38 @@ export default function BookingServiceActionsCard({
     }
   };
 
-  const findConflictingBookings = (selectedKeys = null) => {
-    const currentRoomTokens = (booking?.room_tokens || []).filter(
-      (token, index) => {
-        if (selectedKeys instanceof Set) {
-          const key = String(
-            token.id ||
-              `${index}-${token.room}-${token.in_date}-${token.out_date}`,
+  const findConflictingBookings = (rooms) =>
+    rooms.reduce((conflictsByRoom, room) => {
+      const roomNumber = String(room.room || '');
+      if (!roomNumber) return conflictsByRoom;
+
+      const conflicts = (allBookings || [])
+        .filter((otherBooking) => {
+          if (otherBooking?.documentId === booking?.documentId) return false;
+          if (otherBooking?.booking_status === 'Cancelled') return false;
+
+          return (otherBooking?.room_tokens || []).some(
+            (token) =>
+              token.checked_in === true &&
+              token.checked_out !== true &&
+              roomNumber === String(token.room_no || token.room || ''),
           );
-          return selectedKeys.has(key);
-        }
+        })
+        .map((conflict) => ({
+          documentId: conflict?.documentId,
+          booking_id: conflict?.booking_id,
+          guest_name: conflict?.guest_name,
+        }));
 
-        return (
-          toDateKey(token.in_date) === today &&
-          token.checked_in !== true
-        );
-      },
-    );
+      if (conflicts.length) conflictsByRoom[room.key] = conflicts;
+      return conflictsByRoom;
+    }, {});
 
-    if (!currentRoomTokens.length) return [];
-
-    const roomNumbers = new Set(
-      currentRoomTokens
-        .map((token) => String(token.room_no || token.room || ''))
-        .filter(Boolean),
-    );
-
-    return (allBookings || [])
-      .filter((otherBooking) => {
-        if (otherBooking?.documentId === booking?.documentId) return false;
-        if (otherBooking?.booking_status === 'Cancelled') return false;
-
-        return (otherBooking?.room_tokens || []).some(
-          (token) =>
-            token.checked_in === true &&
-            token.checked_out !== true &&
-            roomNumbers.has(String(token.room_no || token.room || '')),
-        );
-      })
-      .map((conflict) => ({
-        documentId: conflict?.documentId,
-        booking_id: conflict?.booking_id,
-        guest_name: conflict?.guest_name,
-        createdAt: conflict?.createdAt,
-      }));
-  };
+  const conflictingBookingsByRoom =
+    findConflictingBookings(checkinCandidates);
 
   const handleCheckinClick = () => {
-    const conflicts = findConflictingBookings();
-    if (conflicts.length > 0) {
-      setConflictingBookings(conflicts);
-      setConflictDialogOpen(true);
-      return;
-    }
-
     setCheckinDialogOpen(true);
-  };
-
-  const handleNavigateToBooking = (bookingId) => {
-    setConflictDialogOpen(false);
-    router.push(`/front-office/room-booking/${bookingId}`);
   };
 
   const handleCheckout = async () => {
@@ -698,6 +675,7 @@ export default function BookingServiceActionsCard({
         rooms={checkinCandidates}
         selectedRoomKeys={selectedCheckinTokenKeys}
         setSelectedRoomKeys={setSelectedCheckinTokenKeys}
+        conflictingBookingsByRoom={conflictingBookingsByRoom}
         saving={checkinSaving}
         handleSave={handleCheckin}
       />
@@ -713,12 +691,6 @@ export default function BookingServiceActionsCard({
         setSelectedRoomKeys={setSelectedCheckoutTokenKeys}
         saving={checkoutSaving}
         handleSave={handleCheckout}
-      />
-      <BookingConflictDialog
-        conflictDialogOpen={conflictDialogOpen}
-        setConflictDialogOpen={setConflictDialogOpen}
-        conflictingBookings={conflictingBookings}
-        handleNavigateToBooking={handleNavigateToBooking}
       />
     </>
   );
