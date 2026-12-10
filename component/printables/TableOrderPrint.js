@@ -23,8 +23,31 @@ const CustomTableCell = styled(TableCell)`
 // forwardRef is required for react-to-print
 const TableOrderPrint = React.forwardRef((props, ref) => {
   const { orderData, profile, size } = props;
-  const roomNo = orderData?.room_no;
-  const tableNo = orderData?.table?.table_no || orderData?.table_no;
+  const groupedFoodItems = (orderData?.food_items || []).reduce(
+    (groups, item) => {
+      const existingIndex = groups.findIndex(
+        (group) =>
+          group.item === item.item &&
+          Number(group.rate) === Number(item.rate) &&
+          Number(group.gst) === Number(item.gst),
+      );
+
+      if (existingIndex === -1) {
+        groups.push({ ...item });
+      } else {
+        const existingItem = groups[existingIndex];
+        groups[existingIndex] = {
+          ...existingItem,
+          qty: (Number(existingItem.qty) || 0) + (Number(item.qty) || 0),
+          amount:
+            (Number(existingItem.amount) || 0) + (Number(item.amount) || 0),
+        };
+      }
+
+      return groups;
+    },
+    [],
+  );
 
   // Calculate totals
   const calculateTotals = () => {
@@ -55,6 +78,8 @@ const TableOrderPrint = React.forwardRef((props, ref) => {
       }}
     >
       <div style={{ textAlign: 'center' }}>
+        <h3>ORDER SUMMARY</h3>
+        <Divider sx={{ my: 1 }} />
         <h2 style={{ margin: 0, fontWeight: 'bold' }}>{profile.res_name}</h2>
         <p style={{ margin: 0 }}>
           {profile.res_address_line1}, {profile.res_address_line2}
@@ -109,7 +134,7 @@ const TableOrderPrint = React.forwardRef((props, ref) => {
           </TableHead>
 
           <TableBody>
-            {orderData?.food_items?.map((item, index) => (
+            {groupedFoodItems.map((item, index) => (
               <TableRow key={index}>
                 <CustomTableCell sx={{ textAlign: 'left !important' }}>
                   {item.item}

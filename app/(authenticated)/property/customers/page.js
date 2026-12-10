@@ -434,6 +434,7 @@ const Page = () => {
                     <MenuItem value="PAN Card">PAN Card</MenuItem>
                     <MenuItem value="Driving License">Driving License</MenuItem>
                     <MenuItem value="Passport">Passport</MenuItem>
+                    <MenuItem value="Voter Id">Voter Id</MenuItem>
                     <MenuItem value="Others">Others</MenuItem>
                   </TextField>
                 </Grid>

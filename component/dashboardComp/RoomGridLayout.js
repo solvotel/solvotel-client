@@ -17,7 +17,7 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { motion } from 'framer-motion';
-import { GetTodaysDate, isDateInRange } from '@/utils/DateFetcher';
+import { GetTodaysDate, isDateInRange, toDateKey } from '@/utils/DateFetcher';
 import AddIcon from '@mui/icons-material/Add';
 import Link from 'next/link';
 
@@ -90,6 +90,8 @@ const RoomGridLayout = ({
         );
 
         if (!tokenAppliesToDate) return;
+        const isCheckoutDate =
+          toDateKey(selectedDate) === toDateKey(tokenOutDate);
 
         const roomInfo = rooms.find((r) => r.room_no === token.room);
         const roomData = {
@@ -105,7 +107,8 @@ const RoomGridLayout = ({
           bk.booking_status !== 'Cancelled' &&
           bk.booking_status !== 'Blocked' &&
           token.checked_in === true &&
-          token.checked_out !== true
+          token.checked_out !== true &&
+          !isCheckoutDate
         ) {
           checkedInRooms.push(roomData);
           occupiedRoomNos.add(token.room);

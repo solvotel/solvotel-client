@@ -41,6 +41,34 @@ const FoodSummaryPrint = React.forwardRef((props, ref) => {
       (Number(item?.qty) || 0) *
       (Number(item?.gst) || 0)) /
     100;
+  const getItemAmount = (item) =>
+    Number(item?.amount) ||
+    (Number(item?.rate) || 0) * (Number(item?.qty) || 0) + getItemTax(item);
+  const groupedFoodRows = foodRows.reduce((groups, item) => {
+    const existingIndex = groups.findIndex(
+      (group) =>
+        group.item === item.item &&
+        Number(group.rate) === Number(item.rate) &&
+        Number(group.gst) === Number(item.gst),
+    );
+
+    if (existingIndex === -1) {
+      groups.push({
+        ...item,
+        qty: Number(item.qty) || 0,
+        amount: getItemAmount(item),
+      });
+    } else {
+      const existingItem = groups[existingIndex];
+      groups[existingIndex] = {
+        ...existingItem,
+        qty: (Number(existingItem.qty) || 0) + (Number(item.qty) || 0),
+        amount: existingItem.amount + getItemAmount(item),
+      };
+    }
+
+    return groups;
+  }, []);
   const totalAmount = orderGroups.reduce(
     (sum, group) =>
       sum +
@@ -81,6 +109,8 @@ const FoodSummaryPrint = React.forwardRef((props, ref) => {
       }}
     >
       <div style={{ textAlign: 'center' }}>
+        <h3>ORDER SUMMARY</h3>
+        <Divider sx={{ my: 1 }} />
         <h2 style={{ margin: 0, fontWeight: 'bold' }}>{profile?.res_name}</h2>
         <p style={{ margin: 0 }}>
           {profile?.res_address_line1}, {profile?.res_address_line2}
@@ -132,7 +162,7 @@ const FoodSummaryPrint = React.forwardRef((props, ref) => {
           </TableHead>
 
           <TableBody>
-            {foodRows.map((item, index) => (
+            {groupedFoodRows.map((item, index) => (
               <TableRow key={index}>
                 <CustomTableCell sx={{ textAlign: 'left !important' }}>
                   {item.item}
@@ -162,11 +192,7 @@ const FoodSummaryPrint = React.forwardRef((props, ref) => {
                 <CustomTableCell align="right">{item.qty}</CustomTableCell>
                 <CustomTableCell align="right">{item.rate}</CustomTableCell>
                 <CustomTableCell align="right">
-                  {(
-                    Number(item?.amount) ||
-                    (Number(item?.rate) || 0) * (Number(item?.qty) || 0) +
-                      getItemTax(item)
-                  ).toFixed(2)}
+                  {getItemAmount(item).toFixed(2)}
                 </CustomTableCell>
               </TableRow>
             ))}
