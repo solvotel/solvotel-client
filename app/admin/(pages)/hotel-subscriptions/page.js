@@ -243,7 +243,7 @@ export default function SubscriptionsPage() {
   // ───────── Derived Data (Search & Pagination) ─────────
   const filteredData = useMemo(() => {
     const lowerQuery = searchQuery.toLowerCase();
-    return subscriptions.filter((sub) => {
+    return subscriptions?.filter((sub) => {
       const matchesStatus =
         !planStatusFilter || getPlanStatus(sub) === planStatusFilter;
       const matchesSearch =
