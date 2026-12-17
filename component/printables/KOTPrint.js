@@ -45,11 +45,7 @@ const KOTPrint = React.forwardRef((props, ref) => {
     >
       <p>KOT No: {kotData?.kot_number || 'N/A'}</p>
       <p>Type: {typeLabel || 'N/A'}</p>
-      {roomNo ? (
-        <p>Room No: {roomNo}</p>
-      ) : (
-        <p>Table No: {tableNo || 'N/A'}</p>
-      )}
+      {roomNo ? <p>Room No: {roomNo}</p> : <p>Table No: {tableNo || 'N/A'}</p>}
       <p>Date & Time: {updatedAt}</p>
 
       <p style={{ margin: '3px 0' }}>---------------------------------</p>
@@ -108,6 +104,7 @@ const KOTPrint = React.forwardRef((props, ref) => {
           </p>
         </>
       )}
+      <div style={{ height: '3em' }} />
     </div>
   );
 });

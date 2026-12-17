@@ -208,6 +208,7 @@ const FoodSummaryPrint = React.forwardRef((props, ref) => {
         <p>CGST (2.5%): ₹{(tax / 2)?.toFixed(2)}</p>
         <p style={{ fontWeight: 'bold' }}>Total: ₹{payable?.toFixed(2)}</p>
       </div>
+      <div style={{ height: '3em' }} />
     </div>
   );
 });

@@ -88,6 +88,7 @@ export default function SubscriptionsPage() {
   // ───────── State ─────────
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [planStatusFilter, setPlanStatusFilter] = useState('');
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
 
@@ -123,6 +124,11 @@ export default function SubscriptionsPage() {
   // ───────── Handlers ─────────
   const handleSearchChange = (e) => {
     setSearchQuery(e.target.value);
+    setPage(0);
+  };
+
+  const handlePlanStatusFilterChange = (e) => {
+    setPlanStatusFilter(e.target.value);
     setPage(0);
   };
 
@@ -241,22 +247,27 @@ export default function SubscriptionsPage() {
 
   // ───────── Derived Data (Search & Pagination) ─────────
   const filteredData = useMemo(() => {
-    if (!searchQuery) return subscriptions;
     const lowerQuery = searchQuery.toLowerCase();
-    return subscriptions.filter((sub) =>
-      [
-        sub.order_id,
-        getPlanStatus(sub),
-        sub.pos_outlet?.name,
-        sub.pos_outlet?.phone,
-        sub.plan,
-      ].some((value) =>
-        String(value ?? '')
-          .toLowerCase()
-          .includes(lowerQuery),
-      ),
-    );
-  }, [subscriptions, searchQuery]);
+    return subscriptions.filter((sub) => {
+      const matchesStatus =
+        !planStatusFilter || getPlanStatus(sub) === planStatusFilter;
+      const matchesSearch =
+        !lowerQuery ||
+        [
+          sub.order_id,
+          getPlanStatus(sub),
+          sub.pos_outlet?.name,
+          sub.pos_outlet?.phone,
+          sub.plan,
+        ].some((value) =>
+          String(value ?? '')
+            .toLowerCase()
+            .includes(lowerQuery),
+        );
+
+      return matchesStatus && matchesSearch;
+    });
+  }, [subscriptions, searchQuery, planStatusFilter]);
 
   const paginatedData = useMemo(() => {
     return filteredData?.slice(
@@ -317,21 +328,42 @@ export default function SubscriptionsPage() {
         elevation={0}
         sx={{ p: 2, mb: 3, border: '1px solid #e5e7eb', borderRadius: 3 }}
       >
-        <TextField
-          placeholder="Search by Order ID, Status, Outlet Name, Phone, or Plan..."
-          size="small"
-          fullWidth
-          value={searchQuery}
-          onChange={handleSearchChange}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon color="action" />
-              </InputAdornment>
-            ),
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            gap: 2,
           }}
-          sx={{ maxWidth: { sm: 500 } }}
-        />
+        >
+          <TextField
+            placeholder="Search by Order ID, Status, Outlet Name, Phone, or Plan..."
+            size="small"
+            fullWidth
+            value={searchQuery}
+            onChange={handleSearchChange}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon color="action" />
+                </InputAdornment>
+              ),
+            }}
+            sx={{ maxWidth: { sm: 500 } }}
+          />
+          <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 180 } }}>
+            <InputLabel id="plan-status-filter-label">Plan Status</InputLabel>
+            <Select
+              labelId="plan-status-filter-label"
+              value={planStatusFilter}
+              label="Plan Status"
+              onChange={handlePlanStatusFilterChange}
+            >
+              <MenuItem value="">All Statuses</MenuItem>
+              <MenuItem value="Active">Active</MenuItem>
+              <MenuItem value="Expired">Expired</MenuItem>
+            </Select>
+          </FormControl>
+        </Box>
       </Paper>
 
       {/* ───────── Data Table ───────── */}
@@ -420,7 +452,7 @@ export default function SubscriptionsPage() {
                 <TableRow>
                   <TableCell colSpan={9} align="center" sx={{ py: 5 }}>
                     <Typography color="text.secondary">
-                      No subscriptions found matching your search.
+                      No subscriptions found matching your filters.
                     </Typography>
                   </TableCell>
                 </TableRow>

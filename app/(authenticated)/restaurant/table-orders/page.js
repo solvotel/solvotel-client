@@ -156,6 +156,11 @@ const TableOrdersPage = () => {
   };
 
   const handleSave = async () => {
+    if (!editing && !formData.food_items?.length) {
+      ErrorToast('Please add at least one item to the order');
+      return;
+    }
+
     const cleanedItems = formData.food_items.map(
       ({ id, documentId, ...r }) => r,
     );

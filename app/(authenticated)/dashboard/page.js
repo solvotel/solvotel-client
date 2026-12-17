@@ -11,7 +11,7 @@ import {
 import { Loader } from '@/component/common';
 import { CheckUserPermission } from '@/utils/UserPermissions';
 
-const Page = () => {
+const DashboardPage = () => {
   const { auth } = useAuth();
   const permissions = CheckUserPermission(auth?.user?.permissions);
   const todaysDate = GetTodaysDate().dateString;
@@ -91,4 +91,4 @@ const Page = () => {
   );
 };
 
-export default Page;
+export default DashboardPage;

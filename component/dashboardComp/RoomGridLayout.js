@@ -117,7 +117,8 @@ const RoomGridLayout = ({
         else if (
           bk.booking_status === 'Confirmed' &&
           token.checked_in !== true &&
-          token.checked_out !== true
+          token.checked_out !== true &&
+          !isCheckoutDate
         ) {
           confirmedRooms.push(roomData);
           occupiedRoomNos.add(token.room);

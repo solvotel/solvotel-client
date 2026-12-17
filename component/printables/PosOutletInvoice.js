@@ -108,6 +108,7 @@ const PosOutletInvoice = React.forwardRef((props, ref) => {
           </p>
         </div>
       )}
+      <div style={{ height: '3em' }} />
     </div>
   );
 });
