@@ -127,11 +127,11 @@ const Layout = ({ children }) => {
                 lineHeight: 1.35,
               }}
             >
-              Your {entityType} subscription expires on{' '}
+              Your subscription expires on{' '}
               <Box component="strong" sx={{ fontWeight: 700 }}>
                 {GetCustomDate(subscriptionAccess.subscription.expiry_date)}.
-              </Box>{' '}
-              Renew your plan before then to avoid losing access.
+              </Box>
+              Renew before expiry date to access uninterrupted services.
             </Typography>
           </Box>
 
