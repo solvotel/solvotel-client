@@ -43,6 +43,7 @@ const mealPlan = [
 
 const BookingSlip = React.forwardRef((props, ref) => {
   const { booking, hotel } = props;
+  const today = new Date();
 
   const roomTokens = booking?.room_tokens || [];
   const totalRoomAmount = roomTokens?.reduce(
@@ -153,9 +154,7 @@ const BookingSlip = React.forwardRef((props, ref) => {
               Booking Receipt
             </Typography>
             <Typography>Booking ID: {booking.booking_id}</Typography>
-            <Typography>
-              Created On: {GetCustomDate(booking.createdAt)}
-            </Typography>
+            <Typography>Created On: {GetCustomDate(today)}</Typography>
             <Typography sx={{ fontWeight: 'bold' }}>
               Status:{' '}
               <span

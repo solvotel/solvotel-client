@@ -162,7 +162,15 @@ const RoomGridLayout = ({
 
   return (
     <Box p={3}>
-      <Box sx={{ mb: 1, display: 'flex', justifyContent: 'space-between' }}>
+      <Box
+        sx={{
+          mb: 1,
+          display: 'flex',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 1,
+        }}
+      >
         <Box>
           <Button variant="contained" sx={{ minWidth: 0 }} onClick={handlePrev}>
             <ChevronLeftIcon />
